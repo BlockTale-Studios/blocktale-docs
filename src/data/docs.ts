@@ -184,6 +184,13 @@ function extractBlockSearchText(blocks: Block[]): string {
   return parts.join(' ');
 }
 
+function stripMarkdown(input: string): string {
+  return input
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
 export interface SearchHit {
   page: DocPage;
   snippet: string;
@@ -195,7 +202,7 @@ export function searchPages(query: string, lang: Lang): SearchHit[] {
   if (!q) {
     return ALL_PAGES.slice(0, 8).map((page) => ({
       page,
-      snippet: page[lang].description,
+      snippet: stripMarkdown(page[lang].description),
     }));
   }
 
@@ -220,7 +227,7 @@ export function searchPages(query: string, lang: Lang): SearchHit[] {
       }
     }
 
-    const bodyText = extractBlockSearchText(content.blocks);
+    const bodyText = stripMarkdown(extractBlockSearchText(content.blocks));
     const bodyLower = bodyText.toLowerCase();
     const matchIdx = bodyLower.indexOf(q);
     if (matchIdx !== -1) {
@@ -228,7 +235,7 @@ export function searchPages(query: string, lang: Lang): SearchHit[] {
     }
 
     if (score > 0) {
-      let snippet = content.description;
+      let snippet = stripMarkdown(content.description);
       if (matchIdx !== -1) {
         const start = Math.max(0, matchIdx - 42);
         const end = Math.min(bodyText.length, matchIdx + q.length + 78);

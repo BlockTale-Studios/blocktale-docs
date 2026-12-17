@@ -105,7 +105,11 @@ function CalloutBlock({
     >
       <div className="mt-0.5 shrink-0">{palette.icon}</div>
       <div className="min-w-0 flex-1 space-y-1.5 text-sm leading-relaxed">
-        {title ? <div className="font-semibold text-[var(--fd-foreground)]">{title}</div> : null}
+        {title ? (
+          <div className="font-semibold text-[var(--fd-foreground)]">
+            {renderInline(title, onSelectPage)}
+          </div>
+        ) : null}
         {body.map((line, i) => (
           <p key={i} className="m-0 text-[var(--fd-muted-foreground)]">
             {renderInline(line, onSelectPage)}
