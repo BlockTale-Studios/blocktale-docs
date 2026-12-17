@@ -355,7 +355,7 @@ export function App() {
                 className="flex items-center gap-2.5 text-left"
               >
                 <img
-                  src="/logo.png"
+                  src={`${import.meta.env.BASE_URL}logo.png`}
                   alt="BlockTale Logo"
                   className="size-7 rounded-md object-contain"
                 />
@@ -629,7 +629,7 @@ export function App() {
           >
             <div className="flex h-[var(--fd-header-h)] items-center justify-between border-b fd-border px-4">
               <div className="flex items-center gap-2">
-                <img src="/logo.png" alt="BlockTale Logo" className="size-6 rounded object-contain" />
+                <img src={`${import.meta.env.BASE_URL}logo.png`} alt="BlockTale Logo" className="size-6 rounded object-contain" />
                 <span className="font-display text-sm font-bold">BlockTale Docs</span>
               </div>
               <button

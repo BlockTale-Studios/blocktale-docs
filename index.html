@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="icon" type="image/png" href="./logo.png" />
     <title>BlockTale Docs — Official Documentation</title>
     <meta name="description" content="Official BlockTale Studios documentation for MerchantStalls, GhostBridge, and Ghost REST API." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +12,7 @@
     <script>
       (function () {
         try {
-          var theme = localStorage.getItem('bt-theme') || 'dark';
+          var theme = localStorage.getItem('blocktale-docs-theme') || 'dark';
           var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var el = document.documentElement;
           el.classList.remove('light', 'dark');
