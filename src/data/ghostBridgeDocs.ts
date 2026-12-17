@@ -33,11 +33,13 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
           type: 'table',
           headers: ['System', 'Sync Direction', 'Implementation Details'],
           rows: [
-            ['Players & Live Poses', 'All ↔ All', 'Position, yaw/pitch, Mojang skin textures, 6 armor/hand slots, sneaking, sprinting, swimming, elytra gliding, and arm swings'],
+            ['Players & Live Poses', 'All ↔ All', 'Position, yaw/pitch, Mojang skin textures, 6 armor/hand slots (cached delta encoding), sneaking, sprinting, swimming, elytra gliding, and arm swings'],
+            ['Last Location Restore', 'Redis Persistent', 'Saves player world/coordinates/yaw/pitch on quit, world change, and movement; restores asynchronously on join across shards (`sync.last-location`)'],
+            ['Time & Weather Cycle', 'Authority → Followers', 'Syncs daylight cycle, full/day world time (anti-flicker drift threshold), rain/thunder, storm duration, and game rules (`ADVANCE_TIME` / `ADVANCE_WEATHER`)'],
             ['Cross-Server Combat', 'Any → Owner Server', 'Attacker reach, attack cooldown, crit check, Knockback enchantments, hurt animation & sound verified server-side via `HitData`'],
             ['Blocks & Interactions', 'All ↔ All', 'Place/break updates plus doors, trapdoors, gates, levers, and buttons snapped immediately after interact tick'],
             ['Containers & Lids', 'All ↔ All (Redis Hash)', 'Chests/double chests/barrels sync inventory items + open/close lid animations with timestamped cache protection against duplication'],
-            ['Mobs & Dropped Items', 'Owner → All Viewers', 'Non-player mobs, babies, glowing/fire flags, custom names, mob equipment, and dropped `Item` stacks with automatic stale eviction'],
+            ['Mobs & Dropped Items', 'Owner → All Viewers', 'Non-player mobs, babies, glowing/fire flags, custom names, cached mob equipment, and dropped `Item` stacks with automatic stale eviction'],
           ],
         },
       ],
@@ -69,11 +71,13 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
           type: 'table',
           headers: ['Sistem', 'Senkron Yönü', 'Teknik Detaylar'],
           rows: [
-            ['Oyuncu & Canlı Pozlar', 'Tümü ↔ Tümü', 'Konum, kafa dönüşü, skin dokusu, 6 ekipman slotu, eğilme, koşma, yüzme, elytra uçuşu ve el/kol sallama (`SWING`)'],
+            ['Oyuncu & Canlı Pozlar', 'Tümü ↔ Tümü', 'Konum, kafa dönüşü, skin dokusu, önbellekli 6 ekipman slotu, eğilme, koşma, yüzme, elytra uçuşu ve el/kol sallama (`SWING`)'],
+            ['Son Konum Aktarımı', 'Kalıcı Redis Kaydı', 'Çıkışta, dünya değişiminde ve harekette oyuncunun son dünyasını/koordinatını kaydeder; sunucu değiştirirken otomatik ışınlar (`sync.last-location`)'],
+            ['Saat & Hava Durumu', 'Ana Sunucu → Takipçiler', 'Gündüz/gece döngüsü, yağmur/fırtına, süreler ve `ADVANCE_TIME` / `ADVANCE_WEATHER` kurallarını titreme olmadan senkronize eder'],
             ['Sunucular Arası Savaş', 'Saldıran → Hedef Sunucu', 'Erişim mesafesi, saldırı bekleme süresi, kritik vuruş, Savurma büyüsü, hasar animasyonu ve ses paketi'],
             ['Blok & Etkileşimler', 'Tümü ↔ Tümü', 'Blok koyma/kırma yanında kapılar, tuzak kapıları, çit kapıları, şalter ve buton durumları'],
             ['Sandık İçeriği & Kapak', 'Tümü ↔ Tümü (Redis Hash)', 'Tek/çift sandık & varil envanteri + açılma/kapanma kapağı animasyonu; zaman damgalı dupe önleme önbelleği'],
-            ['Mob & Düşen Eşyalar', 'Sahip → Diğer Sunucular', 'Normal moblar, bebek durumu, yanma/parlama, özel isim, mob ekipmanı ve yerdeki eşyalar (otomatik stale temizliği)'],
+            ['Mob & Düşen Eşyalar', 'Sahip → Diğer Sunucular', 'Normal moblar, bebek durumu, yanma/parlama, özel isim, önbellekli mob ekipmanı ve yerdeki eşyalar (otomatik stale temizliği)'],
           ],
         },
       ],
@@ -171,7 +175,7 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
           type: 'tabs',
           items: [
             {
-              label: 'Server 1',
+              label: 'Server 1 (Primary)',
               filename: 'plugins/GhostBridge/config.yml',
               lang: 'yaml',
               code: `role: authority
@@ -183,6 +187,11 @@ sync:
   containers: true
   entities: true
   combat: true
+  last-location: true
+  time: true
+  weather: true
+environment:
+  authority: auto
 redis:
   host: 127.0.0.1
   port: 6380
@@ -192,7 +201,7 @@ redis:
               label: 'Server 2 / 3..6',
               filename: 'plugins/GhostBridge/config.yml',
               lang: 'yaml',
-              code: `role: authority
+              code: `role: showcase
 server-id: node-2
 mirror-world: world
 tick-interval: 2
@@ -201,6 +210,11 @@ sync:
   containers: true
   entities: true
   combat: true
+  last-location: true
+  time: true
+  weather: true
+environment:
+  authority: auto
 redis:
   host: 127.0.0.1
   port: 6380
@@ -212,6 +226,7 @@ redis:
           type: 'table',
           headers: ['Key', 'Default', 'Description'],
           rows: [
+            ['`role`', '`authority`', 'Use `authority` on your primary world clock node and `showcase` on secondary shard nodes'],
             ['`server-id`', '`auth-1`', 'Unique identifier for this node across the entire Redis cluster'],
             ['`mirror-world`', '`world`', 'Name of the Bukkit world mirrored between servers'],
             ['`tick-interval`', '`2`', 'Sync broadcast interval in server ticks (`1` = 20Hz ultra-smooth, `2` = 10Hz balanced)'],
@@ -219,6 +234,10 @@ redis:
             ['`sync.containers`', '`true`', 'Toggles chest/barrel inventory state persistence & open/close lid animations'],
             ['`sync.entities`', '`true`', 'Toggles non-player mobs and dropped item stacks across servers'],
             ['`sync.combat`', '`true`', 'Toggles cross-server melee attacks, cooldown/crit verification & knockback'],
+            ['`sync.last-location`', '`true`', 'Saves player world/coords in Redis and restores them when switching or rejoining'],
+            ['`sync.time`', '`true`', 'Mirrors full world time & `ADVANCE_TIME` rule from environment authority'],
+            ['`sync.weather`', '`true`', 'Mirrors rain, thunder, storm durations & `ADVANCE_WEATHER` rule'],
+            ['`environment.authority`', '`auto`', '`auto` publishes time/weather when `role: authority` and follows when `role: showcase` (`true`/`false` overrides)'],
           ],
         },
       ],
@@ -232,7 +251,7 @@ redis:
           type: 'tabs',
           items: [
             {
-              label: 'Sunucu 1',
+              label: 'Sunucu 1 (Ana Saat/Hava)',
               filename: 'plugins/GhostBridge/config.yml',
               lang: 'yaml',
               code: `role: authority
@@ -244,6 +263,11 @@ sync:
   containers: true
   entities: true
   combat: true
+  last-location: true
+  time: true
+  weather: true
+environment:
+  authority: auto
 redis:
   host: 127.0.0.1
   port: 6380
@@ -253,7 +277,7 @@ redis:
               label: 'Sunucu 2 / 3..6',
               filename: 'plugins/GhostBridge/config.yml',
               lang: 'yaml',
-              code: `role: authority
+              code: `role: showcase
 server-id: node-2
 mirror-world: world
 tick-interval: 2
@@ -262,6 +286,11 @@ sync:
   containers: true
   entities: true
   combat: true
+  last-location: true
+  time: true
+  weather: true
+environment:
+  authority: auto
 redis:
   host: 127.0.0.1
   port: 6380
@@ -273,6 +302,7 @@ redis:
           type: 'table',
           headers: ['Anahtar', 'Varsayılan', 'Açıklama'],
           rows: [
+            ['`role`', '`authority`', 'Ana saat/hava durumu sunucusuna `authority`, diğer düğümlere `showcase` yazın'],
             ['`server-id`', '`auth-1`', 'Bu sunucuyu ağdaki diğer tüm sunuculardan ayıran benzersiz kimlik'],
             ['`mirror-world`', '`world`', 'Senkronize edilecek Bukkit dünya klasör adı'],
             ['`tick-interval`', '`2`', 'Konum yayın sıklığı (`1` = saniyede 20 paket, `2` = saniyede 10 paket)'],
@@ -280,6 +310,10 @@ redis:
             ['`sync.containers`', '`true`', 'Sandık/varil envanteri ve kapak animasyonu senkronunu yönetir'],
             ['`sync.entities`', '`true`', 'Mobların ve yerdeki eşyaların sunucular arası yansımasını yönetir'],
             ['`sync.combat`', '`true`', 'Sunucular arası melee PvP / PvE hasar ve savurma aktarımını yönetir'],
+            ['`sync.last-location`', '`true`', 'Oyuncunun son dünya/koordinat bilgisini Redis’te saklar ve girişte oraya ışınlar'],
+            ['`sync.time`', '`true`', 'Gündüz/gece saatini ve `ADVANCE_TIME` kuralını senkronize eder'],
+            ['`sync.weather`', '`true`', 'Yağmur, gök gürültülü fırtına ve sürelerini senkronize eder'],
+            ['`environment.authority`', '`auto`', '`auto` iken sadece `role: authority` saat/hava durumu yayınlar (`true`/`false` zorlanabilir)'],
           ],
         },
       ],
