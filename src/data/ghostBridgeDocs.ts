@@ -436,27 +436,30 @@ redis:
     en: {
       eyebrow: 'GhostBridge',
       title: 'Ghost REST API',
-      description: 'Expose live cross-server player states, equipment, world, and server location over authenticated HTTP JSON.',
+      description: 'Standalone Java JAR HTTP microservice exposing live cross-server player states with constant-time token verification and IP allowlist.',
       blocks: [
         {
           type: 'p',
-          text: 'The optional `ghost-api` Node.js microservice (`Express` + `ioredis`) reads the live `ghost:players` hash populated by GhostBridge nodes and serves real-time JSON endpoints for web dashboards, Discord bots, or external store frontends.',
+          text: '**GhostAPI-1.0.0.jar** is a standalone Java `21+` microservice (zero Node.js required, safe for ProGuard/bytecode obfuscation) that reads the live `ghost:players` hash from Redis and serves authenticated JSON endpoints for web panels, Discord bots, or stores. On first launch it auto-generates `config.properties` with a cryptographically random `api-key`.',
         },
         {
           type: 'heading',
           id: 'api-env',
           level: 2,
-          text: 'Environment Variables',
+          text: 'Configuration & Environment Variables',
         },
         {
           type: 'table',
-          headers: ['Variable', 'Default', 'Description'],
+          headers: ['Env Var / Property', 'Default', 'Description'],
           rows: [
-            ['`API_KEY`', '*(Required)*', 'Secret header token verified via `x-api-key`'],
-            ['`PORT`', '`8080`', 'HTTP listen port'],
-            ['`REDIS_HOST`', '`127.0.0.1`', 'Redis server hostname'],
-            ['`REDIS_PORT`', '`6379`', 'Redis server port (match GhostBridge Redis port e.g. `6380`)'],
-            ['`REDIS_PASSWORD`', '*(empty)*', 'Redis password if enabled'],
+            ['`API_KEY` / `api-key`', '*(Auto-generated)*', 'Secret token verified in constant time via `x-api-key` or `Authorization: Bearer`'],
+            ['`BIND_HOST` / `bind-host`', '`0.0.0.0`', 'HTTP network bind interface'],
+            ['`PORT` / `port`', '`8080`', 'HTTP listen port'],
+            ['`REDIS_HOST` / `redis-host`', '`127.0.0.1`', 'Redis server hostname'],
+            ['`REDIS_PORT` / `redis-port`', '`6379`', 'Redis server port (match GhostBridge Redis port e.g. `6380`)'],
+            ['`REDIS_PASSWORD` / `redis-password`', '*(empty)*', 'Redis password if enabled'],
+            ['`ALLOWED_IPS` / `allowed-ips`', '*(empty)*', 'Optional comma-separated IP allowlist (`403` otherwise)'],
+            ['`CORS_ORIGIN` / `cors-origin`', '*(empty)*', 'Optional CORS origin header (e.g. `https://panel.example.com`)'],
           ],
         },
         {
@@ -469,17 +472,18 @@ redis:
           type: 'table',
           headers: ['Method & Path', 'Auth', 'Response'],
           rows: [
-            ['`GET /health`', 'Public', '`{ "ok": true }` when Redis responds to `PING`'],
-            ['`GET /players`', '`x-api-key`', '`{ "count": N, "players": [...] }` with all online players across every shard'],
-            ['`GET /players/:uuid`', '`x-api-key`', 'Returns single `PlayerState` JSON object or `404`'],
-            ['`GET /players/by-name/:name`', '`x-api-key`', 'Case-insensitive player lookup across all synced shards'],
+            ['`GET /health`', 'Public', '`200 { "ok": true }` when Redis answers `PONG`, else `503`'],
+            ['`GET /players`', '`x-api-key` / `Bearer`', '`{ "count": N, "players": [...] }` with all online players across every shard'],
+            ['`GET /players/:uuid`', '`x-api-key` / `Bearer`', 'Returns single `PlayerState` JSON object or `404`'],
+            ['`GET /players/by-name/:name`', '`x-api-key` / `Bearer`', 'Case-insensitive player lookup across all synced shards'],
           ],
         },
         {
           type: 'code',
           filename: 'Terminal',
           lang: 'bash',
-          code: `API_KEY="your-secret-key" REDIS_PORT=6380 PORT=8080 node server.js
+          code: `java -jar GhostAPI-1.0.0.jar
+API_KEY="your-secret-key" REDIS_PORT=6380 PORT=8080 java -jar GhostAPI-1.0.0.jar
 
 curl -H "x-api-key: your-secret-key" http://127.0.0.1:8080/players`,
         },
@@ -488,27 +492,30 @@ curl -H "x-api-key: your-secret-key" http://127.0.0.1:8080/players`,
     tr: {
       eyebrow: 'GhostBridge',
       title: 'Ghost REST API',
-      description: 'Tüm sunuculardaki anlık oyuncu verilerini x-api-key korumalı JSON REST uçlarından okuyun.',
+      description: 'Obfuscation uyumlu bağımsız Java JAR ile sunucular arası anlık oyuncu verilerini güvenli HTTP JSON uçlarından okuyun.',
       blocks: [
         {
           type: 'p',
-          text: '`ghost-api` (Node.js + `Express` + `ioredis`), GhostBridge’in Redis’teki `ghost:players` hash’ine yazdığı güncel oyuncu verilerini HTTP JSON servisi olarak sunar; web paneli veya Discord botları için idealdir.',
+          text: '**GhostAPI-1.0.0.jar**, Node.js gerektirmeyen ve Java obfuscator (ProGuard vb.) ile paketlenebilen bağımsız bir Java `21+` servisidir. GhostBridge düğümlerinin Redis `ghost:players` hash’ine yazdığı canlı oyuncu durumlarını web panelleri veya Discord botları için sunar. İlk açılışta rastgele güvenli `api-key` içeren `config.properties` dosyasını otomatik oluşturur.',
         },
         {
           type: 'heading',
           id: 'api-env',
           level: 2,
-          text: 'Ortam Değişkenleri',
+          text: 'Yapılandırma & Ortam Değişkenleri',
         },
         {
           type: 'table',
-          headers: ['Değişken', 'Varsayılan', 'Açıklama'],
+          headers: ['Env / Ayar Anahtarı', 'Varsayılan', 'Açıklama'],
           rows: [
-            ['`API_KEY`', '*(Zorunlu)*', '`x-api-key` başlığıyla doğrulanan gizli erişim anahtarı'],
-            ['`PORT`', '`8080`', 'HTTP dinleme portu'],
-            ['`REDIS_HOST`', '`127.0.0.1`', 'Redis sunucu adresi'],
-            ['`REDIS_PORT`', '`6379`', 'Redis portu (GhostBridge ile aynı olmalı, ör. `6380`)'],
-            ['`REDIS_PASSWORD`', '*(boş)*', 'Redis şifresi (varsa)'],
+            ['`API_KEY` / `api-key`', '*(Otomatik üretilir)*', '`x-api-key` veya `Authorization: Bearer` başlığıyla sabit-zamanlı doğrulanan gizli anahtar'],
+            ['`BIND_HOST` / `bind-host`', '`0.0.0.0`', 'HTTP dinleme arayüzü'],
+            ['`PORT` / `port`', '`8080`', 'HTTP dinleme portu'],
+            ['`REDIS_HOST` / `redis-host`', '`127.0.0.1`', 'Redis sunucu adresi'],
+            ['`REDIS_PORT` / `redis-port`', '`6379`', 'Redis portu (GhostBridge ile aynı olmalı, ör. `6380`)'],
+            ['`REDIS_PASSWORD` / `redis-password`', '*(boş)*', 'Redis şifresi (varsa)'],
+            ['`ALLOWED_IPS` / `allowed-ips`', '*(boş)*', 'Opsiyonel virgülle ayrılmış izinli IP listesi (`403` koruması)'],
+            ['`CORS_ORIGIN` / `cors-origin`', '*(boş)*', 'Opsiyonel CORS kaynağı (ör. `https://panel.alanadin.com`)'],
           ],
         },
         {
@@ -521,17 +528,18 @@ curl -H "x-api-key: your-secret-key" http://127.0.0.1:8080/players`,
           type: 'table',
           headers: ['Yöntem & Yol', 'Yetki', 'Yanıt'],
           rows: [
-            ['`GET /health`', 'Açık', 'Redis ping başarılıysa `{ "ok": true }` döndürür'],
-            ['`GET /players`', '`x-api-key`', 'Tüm sunuculardaki online oyuncuları `{ "count", "players" }` ile listeler'],
-            ['`GET /players/:uuid`', '`x-api-key`', 'Belirli oyuncunun `PlayerState` JSON kaydını veya `404` döner'],
-            ['`GET /players/by-name/:name`', '`x-api-key`', 'Büyük/küçük harf duyarsız kullanıcı adına göre oyuncu arar'],
+            ['`GET /health`', 'Açık', 'Redis ping başarılıysa `200 { "ok": true }`, aksi halde `503` döner'],
+            ['`GET /players`', '`x-api-key` / `Bearer`', 'Tüm sunuculardaki online oyuncuları `{ "count", "players" }` ile listeler'],
+            ['`GET /players/:uuid`', '`x-api-key` / `Bearer`', 'Belirli oyuncunun `PlayerState` JSON kaydını veya `404` döner'],
+            ['`GET /players/by-name/:name`', '`x-api-key` / `Bearer`', 'Büyük/küçük harf duyarsız kullanıcı adına göre oyuncu arar'],
           ],
         },
         {
           type: 'code',
           filename: 'Başlatma ve Örnek İstek',
           lang: 'bash',
-          code: `API_KEY="gizli-anahtar" REDIS_PORT=6380 PORT=8080 node server.js
+          code: `java -jar GhostAPI-1.0.0.jar
+API_KEY="gizli-anahtar" REDIS_PORT=6380 PORT=8080 java -jar GhostAPI-1.0.0.jar
 
 curl -H "x-api-key: gizli-anahtar" http://127.0.0.1:8080/players`,
         },
