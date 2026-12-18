@@ -248,6 +248,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall mod [dialog|normal]`', '`merchantstalls.use`', 'Switches between Modern Wide UI and Classic Chest UI (`1.21.6+`)'],
             ['`/stall lock`', '`merchantstalls.use`', 'Locks/unlocks held item so it cannot be listed for sale'],
             ['`/stall pack`', '`merchantstalls.use`', 'Manually re-sends the custom resource pack to you'],
+            ['`/stall pack export <nexo|itemsadder>`', '`merchantstalls.admin`', 'Exports ready-to-drop Nexo or ItemsAdder pack folders + YAML definitions to `exports/`'],
             ['`/stall list`', '`merchantstalls.use`', 'Prints all registered stalls and their owners in chat'],
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Teleports directly to a stall location'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Creates a new stall at your current position'],
@@ -256,6 +257,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall admin freeze|unfreeze <player>`', '`merchantstalls.admin`', 'Freezes or unfreezes a stall across Redis (blocks buying & owner edits)'],
             ['`/stall admin remove <player> <slot> [refund]`', '`merchantstalls.admin`', 'Confiscates a single listing or returns it to seller mail when `refund` is passed'],
             ['`/stall admin clear <player> [refund]`', '`merchantstalls.admin`', 'Clears all listed items from a stall (permanently or returned to seller mail)'],
+            ['`/stall admin migrate <json|sqlite|mysql>`', '`merchantstalls.admin`', 'Live-migrates all stalls, balances, mail & sales and switches `storage.type` automatically'],
             ['`/stall reload`', '`merchantstalls.admin`', 'Reloads `config.yml`, `menus.yml`, messages, Economy provider & resource packs'],
           ],
         },
@@ -355,6 +357,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall mod [dialog|normal]`', '`merchantstalls.use`', 'Klasik Sandık ve Modern Geniş Menü arasında geçiş yapar (`1.21.6+`)'],
             ['`/stall lock`', '`merchantstalls.use`', 'Eldeki eşyayı satılamaz olarak kilitler (`kilitle`)'],
             ['`/stall pack`', '`merchantstalls.use`', 'Kaynak paketini oyuncuya yeniden gönderir'],
+            ['`/stall pack export <nexo|itemsadder>`', '`merchantstalls.admin`', '`exports/` klasörüne hazır Nexo veya ItemsAdder dokularını ve YAML ayarını üretir'],
             ['`/stall list`', '`merchantstalls.use`', 'Kayıtlı tüm tezgahları ve durumlarını sohbete yazar'],
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Belirtilen tezgahın konumuna ışınlar'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Bulunduğunuz noktada yeni pazar tezgahı oluşturur'],
@@ -363,6 +366,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall admin freeze|unfreeze <oyuncu>`', '`merchantstalls.admin`', 'Tezgahı Redis çapında dondurur veya kilidini açar (satış/düzenleme kapanır)'],
             ['`/stall admin remove <oyuncu> <slot> [refund]`', '`merchantstalls.admin`', 'Tek ilanı siler (`refund` yazılırsa eşyayı satıcı postasına iade eder)'],
             ['`/stall admin clear <oyuncu> [refund]`', '`merchantstalls.admin`', 'Tezgahtaki tüm ürünleri temizler (`refund` ile postaya iade edilebilir)'],
+            ['`/stall admin migrate <json|sqlite|mysql>`', '`merchantstalls.admin`', 'Tüm verileri anlık hedef veritabanına taşır ve `storage.type` ayarını günceller'],
             ['`/stall reload`', '`merchantstalls.admin`', '`config.yml`, `menus.yml`, mesajlar, Ekonomi sağlayıcısı ve paket sunucusunu yeniler'],
           ],
         },
@@ -451,6 +455,20 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
           lang: 'yaml',
           code: `language: en
 
+storage:
+  type: json
+  migrate-from-json: true
+  sqlite:
+    file: "merchantstalls.db"
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "merchantstalls"
+    username: "root"
+    password: ""
+    use-ssl: false
+    pool-size: 10
+
 ui:
   prefer-dialogs: false
   allow-player-switch: true
@@ -508,7 +526,7 @@ redis:
   enabled: false
   server-id: "auth-1"
   host: "127.0.0.1"
-  port: 6380
+  port: 6379
   password: ""
   channel: "merchantstalls:events"`,
         },
@@ -522,6 +540,8 @@ redis:
           type: 'table',
           headers: ['Path', 'Default', 'Description'],
           rows: [
+            ['`storage.type`', '`json`', 'Storage backend: `json` (`data.json`), `sqlite` (HikariCP WAL), or `mysql` (HikariCP pool)'],
+            ['`storage.migrate-from-json`', '`true`', 'Automatically migrates existing `data.json` records when switching to `sqlite` or `mysql` cleanly'],
             ['`economy.provider`', '`internal`', 'Economy backend: `internal` (Redis Coins), `vault` (EssentialsX/CMI via Vault), or `playerpoints`'],
             ['`ui.prefer-dialogs`', '`false`', '`false` opens Classic Chest UI by default for everyone; `true` defaults `1.21.6+` to Modern UI'],
             ['`ui.allow-player-switch`', '`true`', 'Allows `1.21.6+` players to toggle Modern vs Classic UI via `/stall mod` or menu button'],
@@ -543,6 +563,20 @@ redis:
           filename: 'plugins/MerchantStalls/config.yml',
           lang: 'yaml',
           code: `language: tr
+
+storage:
+  type: json
+  migrate-from-json: true
+  sqlite:
+    file: "merchantstalls.db"
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "merchantstalls"
+    username: "root"
+    password: ""
+    use-ssl: false
+    pool-size: 10
 
 ui:
   prefer-dialogs: false
@@ -603,7 +637,7 @@ redis:
   enabled: false
   server-id: "auth-1"
   host: "127.0.0.1"
-  port: 6380
+  port: 6379
   password: ""
   channel: "merchantstalls:events"`,
         },
@@ -617,6 +651,8 @@ redis:
           type: 'table',
           headers: ['Ayar Yolu', 'Varsayılan', 'Açıklama'],
           rows: [
+            ['`storage.type`', '`json`', 'Veritabanı motoru: `json` (`data.json`), `sqlite` (HikariCP WAL) veya `mysql` (HikariCP havuzlu)'],
+            ['`storage.migrate-from-json`', '`true`', 'SQLite veya MySQL’e geçerken mevcut `data.json` verilerini otomatik aktarır'],
             ['`economy.provider`', '`internal`', 'Ekonomi altyapısı: `internal` (Redis Coin), `vault` (EssentialsX/CMI) veya `playerpoints`'],
             ['`ui.prefer-dialogs`', '`false`', '`false` iken `1.21.8+` dahil herkese varsayılan Klasik Sandık açılır; `true` iken Modern Menü varsayılan olur'],
             ['`ui.allow-player-switch`', '`true`', 'İsteyen oyuncuların menü butonu veya `/stall mod` ile görünüm değiştirmesine izin verir'],
@@ -928,8 +964,8 @@ chest:
               body: 'Prevent two separate packs from overwriting each other on join by setting `resource-pack.enabled: false` in `config.yml` (keep `export-to-folder: true` on first run so the ZIP files are extracted).',
             },
             {
-              title: 'Copy the Isolated Namespace Folder',
-              body: 'Open `plugins/MerchantStalls/resource-packs/`, pick your language/version ZIP, and extract `assets/merchantstalls/` directly into Nexo (`plugins/Nexo/pack/external_packs/`) or ItemsAdder / Oraxen external assets.',
+              title: 'Run the One-Click Exporter or Copy Manually',
+              body: 'Run `/stall pack export nexo` (or `/stall pack export itemsadder`) in-game or via console to generate ready-to-drop assets + YAML items inside `plugins/MerchantStalls/exports/`, then copy `pack/assets/` into `plugins/Nexo/pack/assets/` or `contents/merchantstalls/` into `plugins/ItemsAdder/contents/`.',
             },
             {
               title: 'Keep Client UI Styling Consistent',
@@ -1010,8 +1046,8 @@ chest:
               body: '`config.yml` içinden `resource-pack.enabled: false` yapın ki girişte iki ayrı paket çakışmasın. `plugins/MerchantStalls/resource-packs/` klasöründe 4 zip dosyası hazır bekler.',
             },
             {
-              title: 'assets/merchantstalls Klasörünü Kopyalayın',
-              body: 'İlgili zip içindeki `assets/merchantstalls/` klasörünü doğrudan Nexo (`plugins/Nexo/pack/external_packs/`) veya ItemsAdder/Oraxen dış paket klasörüne atın.',
+              title: 'Tek Tuşla Export Komutunu Çalıştırın',
+              body: 'Oyun içi veya konsoldan `/stall pack export nexo` (ya da `/stall pack export itemsadder`) çalıştırın; `plugins/MerchantStalls/exports/` altına hazır doku klasörü + YAML tanımı üretilir. Çıkan klasörü doğrudan `plugins/Nexo/` veya `plugins/ItemsAdder/contents/` içine atın.',
             },
             {
               title: 'Ana Paketi Yeniden Derleyin',

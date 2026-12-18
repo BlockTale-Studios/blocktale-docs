@@ -237,13 +237,15 @@ sync:
   last-location: true
   time: true
   weather: true
+  use-item: true
+  block-damage: true
 last-location:
   respect-external-teleports: true
 environment:
   authority: auto
 redis:
   host: 127.0.0.1
-  port: 6380
+  port: 6379
   password: ""`,
             },
             {
@@ -268,13 +270,15 @@ sync:
   last-location: true
   time: true
   weather: true
+  use-item: true
+  block-damage: true
 last-location:
   respect-external-teleports: true
 environment:
   authority: auto
 redis:
   host: 127.0.0.1
-  port: 6380
+  port: 6379
   password: ""`,
             },
           ],
@@ -297,6 +301,8 @@ redis:
             ['`last-location.respect-external-teleports`', '`true`', 'Yields automatically whenever HuskHomes/EssentialsX `/tpa`, `/home`, `/warp`, `/tp` moves a joining player'],
             ['`sync.time`', '`true`', 'Mirrors full world time & `ADVANCE_TIME` rule from environment authority'],
             ['`sync.weather`', '`true`', 'Mirrors rain, thunder, storm durations & `ADVANCE_WEATHER` rule'],
+            ['`sync.use-item`', '`true`', 'Syncs bow pulling, shield blocking, eating/drinking, crossbow, trident & spyglass hand animations (`1.21.4–26.2`)'],
+            ['`sync.block-damage`', '`true`', 'Syncs live block-breaking crack stages (`ClientboundBlockDestructionPacket`, `0–9`) across servers'],
             ['`environment.authority`', '`auto`', '`auto` publishes time/weather when `role: authority` and follows when `role: showcase` (`true`/`false` overrides)'],
           ],
         },
@@ -347,13 +353,15 @@ sync:
   last-location: true
   time: true
   weather: true
+  use-item: true
+  block-damage: true
 last-location:
   respect-external-teleports: true
 environment:
   authority: auto
 redis:
   host: 127.0.0.1
-  port: 6380
+  port: 6379
   password: ""`,
             },
             {
@@ -378,13 +386,15 @@ sync:
   last-location: true
   time: true
   weather: true
+  use-item: true
+  block-damage: true
 last-location:
   respect-external-teleports: true
 environment:
   authority: auto
 redis:
   host: 127.0.0.1
-  port: 6380
+  port: 6379
   password: ""`,
             },
           ],
@@ -407,6 +417,8 @@ redis:
             ['`last-location.respect-external-teleports`', '`true`', 'HuskHomes/EssentialsX `/tpa`, `/home`, `/warp` ışınlamalarında çakışmayı önleyip dış ışınlanmaya öncelik verir'],
             ['`sync.time`', '`true`', 'Gündüz/gece saatini ve `ADVANCE_TIME` kuralını senkronize eder'],
             ['`sync.weather`', '`true`', 'Yağmur, gök gürültülü fırtına ve sürelerini senkronize eder'],
+            ['`sync.use-item`', '`true`', 'Yay germe, kalkan tutma, yemek yeme/iksir içme, üçlü mızrak ve dürbün animasyonlarını eşitler (`1.21.4–26.2`)'],
+            ['`sync.block-damage`', '`true`', 'Blok kırma çatlak aşamalarını (`ClientboundBlockDestructionPacket`, `0–9`) karşı sunucuda canlı gösterir'],
             ['`environment.authority`', '`auto`', '`auto` iken sadece `role: authority` saat/hava durumu yayınlar (`true`/`false` zorlanabilir)'],
           ],
         },
