@@ -9,11 +9,11 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
     en: {
       eyebrow: 'GhostBridge',
       title: 'Overview & Multi-Server Sync',
-      description: 'Mirror players, skins, poses, blocks, doors, chest inventories, mobs, dropped items, and PvP hits across 2 to 6+ Paper servers.',
+      description: 'Mirror players, skins, poses, blocks, doors, chest inventories, mobs, dropped items, and PvP hits across 2 to 6+ Paper / Leaf / Folia servers.',
       blocks: [
         {
           type: 'p',
-          text: '**GhostBridge** creates the illusion of one unified world across multiple independent Paper `26.2` servers (shards). Players running on Server 1, Server 2, Server 3, and Server 6+ see each other move smoothly in real time via lightweight NMS packet entities and Redis Pub/Sub — with **zero local world entity bloat**.',
+          text: '**GhostBridge** creates the illusion of one unified world across multiple independent Paper, Leaf, or Folia `26.2+` servers (shards) using native region/entity schedulers. Players running on Server 1, Server 2, Server 3, and Server 6+ see each other move smoothly in real time via lightweight NMS packet entities and Redis Pub/Sub — with **zero local world entity bloat**.',
         },
         {
           type: 'callout',
@@ -49,11 +49,11 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
     tr: {
       eyebrow: 'GhostBridge',
       title: 'Genel Bakış ve Çoklu Sunucu Aynalama',
-      description: '2’den 6+ Paper sunucusuna kadar oyuncuları, skinleri, pozları, blokları, sandıkları, mobları, yerdeki eşyaları ve hasarı anlık senkronize edin.',
+      description: '2’den 6+ Paper, Leaf veya Folia sunucusuna kadar oyuncuları, skinleri, pozları, blokları, sandıkları, mobları, yerdeki eşyaları ve hasarı anlık senkronize edin.',
       blocks: [
         {
           type: 'p',
-          text: '**GhostBridge**, bağımsız Paper `26.2` sunucularındaki oyuncuları tek dünyadaymış gibi birbirine gösterir. Sunucu-1, Sunucu-2, Sunucu-3… hatta 6 sunucuda birden oynayan kullanıcılar; Redis Pub/Sub ve paket bazlı ghost varlıkları sayesinde birbirini gerçek zamanlı görür, sandıklara erişir ve birbirine vurabilir.',
+          text: '**GhostBridge**, yerleşik region/entity scheduler mimarisiyle bağımsız Paper, Leaf ve Folia `26.2+` sunucularındaki oyuncuları tek dünyadaymış gibi birbirine gösterir. Sunucu-1, Sunucu-2, Sunucu-3… hatta 6 sunucuda birden oynayan kullanıcılar; Redis Pub/Sub ve paket bazlı ghost varlıkları sayesinde birbirini gerçek zamanlı görür, sandıklara erişir ve birbirine vurabilir.',
         },
         {
           type: 'callout',
