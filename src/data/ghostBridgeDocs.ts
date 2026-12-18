@@ -39,7 +39,8 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             ['Cross-Server Combat', 'Any → Owner Server', 'Attacker reach, attack cooldown, crit check, Knockback enchantments, hurt animation & sound verified server-side via `HitData`'],
             ['Blocks & Interactions', 'All ↔ All', 'Place/break updates plus doors, trapdoors, gates, levers, and buttons snapped immediately after interact tick'],
             ['Containers & Lids', 'All ↔ All (Redis Hash)', 'Chests/double chests/barrels sync inventory items + open/close lid animations with timestamped cache protection against duplication'],
-            ['Multi-World Isolation', 'Per-World Viewers', 'Mirrors `mirror-worlds` (`world`, `world_nether`, `world_the_end`…); automatically despawns old-world ghosts when crossing portals'],
+            ['Multi-World Auto Discovery', 'Dynamic WorldPolicy', 'Default `worlds.mode: all` automatically mirrors every loaded world (including Multiverse-Core / runtime worlds via `WorldLoadEvent`) while allowing wildcard exclusions (`dungeon_*`)'],
+            ['HuskHomes & TP Sync', 'Conflict-Free Yield', 'Detects HuskHomes/EssentialsX cross-server `/tpa`, `/home`, `/warp`, `/tp` on join and yields automatically; also ships `/ghostbridge tp <player>`'],
             ['Performance & Diagnostics', 'Main-Thread Safe', 'Delta-cached entity NBT/equipment encoding (zero GZIP overhead on idle mobs), off-thread JSON serialization, and `/ghostbridge status`'],
           ],
         },
@@ -79,7 +80,8 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             ['Blok & Etkileşimler', 'Tümü ↔ Tümü', 'Blok koyma/kırma yanında kapılar, tuzak kapıları, çit kapıları, şalter ve buton durumları'],
             ['Sandık İçeriği & Kapak', 'Tümü ↔ Tümü (Redis Hash)', 'Tek/çift sandık & varil envanteri + açılma/kapanma kapağı animasyonu; zaman damgalı dupe önleme önbelleği'],
             ['Mob & Düşen Eşyalar', 'Sahip → Diğer Sunucular', 'Normal moblar, bebek durumu, yanma/parlama, özel isim, önbellekli mob ekipmanı ve yerdeki eşyalar (otomatik stale temizliği)'],
-            ['Çoklu Dünya & Portal İzolasyonu', 'Dünya Bazlı Görünürlük', '`mirror-worlds` (`world`, `world_nether`, `world_the_end`) listesini aynı anda aynalar; portal geçişlerinde eski dünya ghostlarını temizler'],
+            ['Çoklu Dünya Otomatik Algılama', 'Dinamik WorldPolicy', 'Varsayılan `worlds.mode: all` Multiverse dahil yüklenen tüm dünyaları otomatik senkronize eder; özel dünyalar wildcard ile (`dungeon_*`) hariç tutulabilir'],
+            ['HuskHomes & TPA/TP Uyumu', 'Akıllı Öncelik', 'Sunucu değişiminde HuskHomes (`/tpa`, `/home`, `/warp`) ışınlanmasını algılayıp geri çekmeyi durdurur; ayrıca `/ghostbridge tp <oyuncu>` komutu içerir'],
             ['Performans & Teşhis', 'Ana Thread Dostu', 'Ekipman/NBT değişim önbelleği, thread dışı JSON serileştirme ve Redis gecikme ölçen `/ghostbridge status` komutu'],
           ],
         },
@@ -105,16 +107,34 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             },
             {
               title: 'Prepare Matching Worlds on Each Server',
-              body: 'Give each Paper server (`shard-1` .. `shard-6`) matching world folder names (`world`, `world_nether`, `world_the_end`) so coordinates align 1-to-1 across dimensions.',
+              body: 'By default (`worlds.mode: all`), GhostBridge **automatically mirrors every loaded world** (including Overworld, Nether, End, and any custom Multiverse-Core / runtime world loaded via `WorldLoadEvent`). If you want certain private worlds (like `dungeon_*` or `arena_*`) excluded, list them under `worlds.exclude:`.',
             },
             {
               title: 'Deploy GhostBridge.jar With Unique server-id',
-              body: 'Put `GhostBridge-1.0.0.jar` in each server’s `plugins/` folder, list all dimensions under `mirror-worlds:`, and run `/ghostbridge status` to verify Redis latency and synced world counts.',
+              body: 'Put `GhostBridge-1.0.0.jar` in each server’s `plugins/` folder and run `/ghostbridge status` to inspect live Redis latency and discovered worlds.',
               code: {
                 lang: 'yaml',
-                value: 'server-id: "node-3"\nmirror-worlds:\n  - world\n  - world_nether\n  - world_the_end\ntick-interval: 2',
+                value: 'server-id: "node-3"\nworlds:\n  mode: all\n  exclude:\n    - dungeon_*\n    - arena_temp\ntick-interval: 2',
               },
             },
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'huskhomes-tpa',
+          level: 2,
+          text: 'Using HuskHomes (/tpa, /tp, /home) With GhostBridge',
+        },
+        {
+          type: 'p',
+          text: 'GhostBridge ghosts are hidden from the vanilla Tab list (`listed=false`) so proxy/teleport plugins control player discovery cleanly. Follow these two rules for seamless `/tpa` and `/home` teleports across servers:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Enable HuskHomes Cross-Server Mode:** Set `cross_server: enabled: true` (with MySQL + Redis/PluginMessage broker) inside HuskHomes on Velocity and all backend Paper shards so `/tpa <player>` reaches players on any shard.',
+            '**Keep External Teleport Yield Enabled:** `last-location.respect-external-teleports: true` (default) prevents GhostBridge from pulling players back to their old disconnect spot when HuskHomes handles a cross-server `/tpa`, `/home`, or `/warp`.',
+            '**Alternative Built-in Command:** Admins/staff can also teleport directly to any ghost across shards without HuskHomes using `/ghostbridge tp <player>`.',
           ],
         },
         {
@@ -140,17 +160,35 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
               body: 'Tüm Paper sunucularının düşük gecikmeyle erişebildiği tek bir Redis (veya Valkey) sunucusu kurun. Prodüksiyon ortamında mutlaka Redis şifresi belirleyin.',
             },
             {
-              title: 'Eşleşen Dünya Haritalarını Koyun',
-              body: 'Tüm sunucularda (`node-1` … `node-6`) aynı dünya klasör adlarını (`world`, `world_nether`, `world_the_end`) ve aynı başlangıç haritasını kullanın.',
+              title: 'Otomatik Dünya Algılama & Özel Dünyalar',
+              body: 'Varsayılan `worlds.mode: all` ayarı sayesinde GhostBridge tüm yüklü dünyaları (`world`, Nether, End ve Multiverse-Core ile sonradan açılan özel dünyalar dahil) **ekstra ayar gerektirmeden** otomatik senkronize eder. Sadece izole kalmasını istediğiniz dünyaları (`dungeon_*`, `arena_*`) `worlds.exclude:` listesine yazmanız yeterlidir.',
             },
             {
               title: 'Her Sunucuya Benzersiz server-id Verin',
-              body: '`GhostBridge-1.0.0.jar` dosyasını tüm sunucuların `plugins/` klasörüne atın, `mirror-worlds:` listesini tanımlayın ve `/ghostbridge status` ile Redis gecikmesini test edin.',
+              body: '`GhostBridge-1.0.0.jar` dosyasını tüm sunucuların `plugins/` klasörüne atın ve `/ghostbridge status` komutuyla Redis ping gecikmesi ile algılanan dünyaları kontrol edin.',
               code: {
                 lang: 'yaml',
-                value: 'server-id: "sunucu-3"\nmirror-worlds:\n  - world\n  - world_nether\n  - world_the_end\ntick-interval: 2',
+                value: 'server-id: "sunucu-3"\nworlds:\n  mode: all\n  exclude:\n    - dungeon_*\n    - arena_temp\ntick-interval: 2',
               },
             },
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'huskhomes-tpa',
+          level: 2,
+          text: 'HuskHomes (/tpa, /tp, /home) ile Birlikte Kullanım',
+        },
+        {
+          type: 'p',
+          text: 'GhostBridge sanal oyuncuları Tab listesinde gizli tutar (`listed=false`), böylece HuskHomes veya proxy eklentileriyle çakışmaz. Sunucular arası `/tpa` ve `/home` işlemlerinin sorunsuz çalışması için şu 3 nokta uygulanmalıdır:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**HuskHomes Cross-Server Modunu Açın:** HuskHomes `config.yml` içinde `cross_server: enabled: true` (MySQL + Redis/Velocity broker) aktif olduğunda başka sunucudaki oyunculara doğrudan `/tpa`, `/tpahere` ve `/tp` atılır.',
+            '**Harici Işınlanma Önceliğini Açık Tutun:** GhostBridge `last-location.respect-external-teleports: true` ayarı varsayılan olarak aktiftir. Bir oyuncu HuskHomes `/tpa` veya `/home` ile sunucu değiştirdiğinde GhostBridge son çıkış konumuna geri ışınlamaz, HuskHomes’a öncelik verir.',
+            '**Yerleşik Alternatif Komut:** Yetkililer veya ek eklenti kurmak istemeyenler `/ghostbridge tp <oyuncu>` komutuyla başka sunucudaki herhangi bir hayalet oyuncunun yanına tek komutla ışınlanabilir.',
           ],
         },
         {
@@ -183,10 +221,13 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
               lang: 'yaml',
               code: `role: authority
 server-id: auth-1
-mirror-worlds:
-  - world
-  - world_nether
-  - world_the_end
+worlds:
+  mode: all
+  include:
+    - world
+    - world_nether
+    - world_the_end
+  exclude: []
 tick-interval: 2
 sync:
   blocks: true
@@ -196,6 +237,8 @@ sync:
   last-location: true
   time: true
   weather: true
+last-location:
+  respect-external-teleports: true
 environment:
   authority: auto
 redis:
@@ -209,10 +252,13 @@ redis:
               lang: 'yaml',
               code: `role: showcase
 server-id: node-2
-mirror-worlds:
-  - world
-  - world_nether
-  - world_the_end
+worlds:
+  mode: all
+  include:
+    - world
+    - world_nether
+    - world_the_end
+  exclude: []
 tick-interval: 2
 sync:
   blocks: true
@@ -222,6 +268,8 @@ sync:
   last-location: true
   time: true
   weather: true
+last-location:
+  respect-external-teleports: true
 environment:
   authority: auto
 redis:
@@ -237,13 +285,16 @@ redis:
           rows: [
             ['`role`', '`authority`', 'Use `authority` on your primary world clock node and `showcase` on secondary shard nodes'],
             ['`server-id`', '`auth-1`', 'Unique identifier for this node across the entire Redis cluster'],
-            ['`mirror-worlds`', '`[world, world_nether, world_the_end]`', 'List of Bukkit world names mirrored simultaneously (legacy single `mirror-world` fallback also supported)'],
+            ['`worlds.mode`', '`all`', '`all` syncs every loaded world automatically (Multiverse/custom worlds included); `whitelist` syncs only `worlds.include` patterns'],
+            ['`worlds.include`', '`[world, world_nether, world_the_end]`', 'World names or glob patterns (`mine_*`) mirrored when `worlds.mode: whitelist`'],
+            ['`worlds.exclude`', '`[]`', 'World names or glob patterns (`dungeon_*`, `arena_*`) excluded from mirroring in both modes'],
             ['`tick-interval`', '`2`', 'Sync broadcast interval in server ticks (`1` = 20Hz ultra-smooth, `2` = 10Hz balanced)'],
             ['`sync.blocks`', '`true`', 'Toggles mirroring of block place/break, doors, trapdoors, gates, levers, and buttons'],
             ['`sync.containers`', '`true`', 'Toggles chest/barrel inventory state persistence & open/close lid animations'],
             ['`sync.entities`', '`true`', 'Toggles non-player mobs and dropped item stacks across servers'],
             ['`sync.combat`', '`true`', 'Toggles cross-server melee attacks, cooldown/crit verification & knockback'],
             ['`sync.last-location`', '`true`', 'Saves player world/coords in Redis and restores them when switching or rejoining'],
+            ['`last-location.respect-external-teleports`', '`true`', 'Yields automatically whenever HuskHomes/EssentialsX `/tpa`, `/home`, `/warp`, `/tp` moves a joining player'],
             ['`sync.time`', '`true`', 'Mirrors full world time & `ADVANCE_TIME` rule from environment authority'],
             ['`sync.weather`', '`true`', 'Mirrors rain, thunder, storm durations & `ADVANCE_WEATHER` rule'],
             ['`environment.authority`', '`auto`', '`auto` publishes time/weather when `role: authority` and follows when `role: showcase` (`true`/`false` overrides)'],
@@ -259,7 +310,8 @@ redis:
           type: 'table',
           headers: ['Command', 'Permission', 'Description'],
           rows: [
-            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Measures live Redis latency (`ms`), lists `mirror-worlds`, ghost player/entity counts, and Environment role'],
+            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Measures live Redis latency (`ms`), lists `WorldPolicy` synced worlds, ghost counts, and HuskHomes yield status'],
+            ['`/ghostbridge tp <player>`', '`ghostbridge.tp`', 'Teleports you to a player across any synced shard using BungeeCord/Velocity `Connect` + Redis `ghost:pending_tp`'],
             ['`/ghostbridge reload`', '`ghostbridge.admin`', 'Cleanly restarts Redis Pub/Sub & listeners with updated `config.yml` settings without duplicate tasks'],
           ],
         },
@@ -279,10 +331,13 @@ redis:
               lang: 'yaml',
               code: `role: authority
 server-id: auth-1
-mirror-worlds:
-  - world
-  - world_nether
-  - world_the_end
+worlds:
+  mode: all
+  include:
+    - world
+    - world_nether
+    - world_the_end
+  exclude: []
 tick-interval: 2
 sync:
   blocks: true
@@ -292,6 +347,8 @@ sync:
   last-location: true
   time: true
   weather: true
+last-location:
+  respect-external-teleports: true
 environment:
   authority: auto
 redis:
@@ -305,10 +362,13 @@ redis:
               lang: 'yaml',
               code: `role: showcase
 server-id: node-2
-mirror-worlds:
-  - world
-  - world_nether
-  - world_the_end
+worlds:
+  mode: all
+  include:
+    - world
+    - world_nether
+    - world_the_end
+  exclude: []
 tick-interval: 2
 sync:
   blocks: true
@@ -318,6 +378,8 @@ sync:
   last-location: true
   time: true
   weather: true
+last-location:
+  respect-external-teleports: true
 environment:
   authority: auto
 redis:
@@ -333,13 +395,16 @@ redis:
           rows: [
             ['`role`', '`authority`', 'Ana saat/hava durumu sunucusuna `authority`, diğer düğümlere `showcase` yazın'],
             ['`server-id`', '`auth-1`', 'Bu sunucuyu ağdaki diğer tüm sunuculardan ayıran benzersiz kimlik'],
-            ['`mirror-worlds`', '`[world, world_nether, world_the_end]`', 'Aynı anda senkronize edilecek dünyalar listesi (tekli eski `mirror-world` anahtarını da geriye dönük destekler)'],
+            ['`worlds.mode`', '`all`', '`all` tüm yüklü dünyaları otomatik senkronlar (Multiverse dahil); `whitelist` yalnızca `include` listesini alır'],
+            ['`worlds.include`', '`[world, world_nether, world_the_end]`', '`whitelist` modunda eşlenecek dünya isimleri veya wildcard desenleri (`maden_*`)'],
+            ['`worlds.exclude`', '`[]`', 'İki modda da senkron dışında bırakılacak özel dünyalar veya wildcard (`dungeon_*`, `arena_*`)'],
             ['`tick-interval`', '`2`', 'Konum yayın sıklığı (`1` = saniyede 20 paket, `2` = saniyede 10 paket)'],
             ['`sync.blocks`', '`true`', 'Blok koyma/kırma ve kapı/şalter/buton etkileşim aynalamasını açar'],
             ['`sync.containers`', '`true`', 'Sandık/varil envanteri ve kapak animasyonu senkronunu yönetir'],
             ['`sync.entities`', '`true`', 'Mobların ve yerdeki eşyaların sunucular arası yansımasını yönetir'],
             ['`sync.combat`', '`true`', 'Sunucular arası melee PvP / PvE hasar ve savurma aktarımını yönetir'],
             ['`sync.last-location`', '`true`', 'Oyuncunun son dünya/koordinat bilgisini Redis’te saklar ve girişte oraya ışınlar'],
+            ['`last-location.respect-external-teleports`', '`true`', 'HuskHomes/EssentialsX `/tpa`, `/home`, `/warp` ışınlamalarında çakışmayı önleyip dış ışınlanmaya öncelik verir'],
             ['`sync.time`', '`true`', 'Gündüz/gece saatini ve `ADVANCE_TIME` kuralını senkronize eder'],
             ['`sync.weather`', '`true`', 'Yağmur, gök gürültülü fırtına ve sürelerini senkronize eder'],
             ['`environment.authority`', '`auto`', '`auto` iken sadece `role: authority` saat/hava durumu yayınlar (`true`/`false` zorlanabilir)'],
@@ -355,7 +420,8 @@ redis:
           type: 'table',
           headers: ['Komut', 'Yetki', 'Açıklama'],
           rows: [
-            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Anlık Redis ping gecikmesini (`ms`), aktif dünyaları (`mirror-worlds`), ghost sayılarını ve saat/hava rolünü gösterir'],
+            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Anlık Redis ping gecikmesini (`ms`), algılanan dünyaları, ghost sayılarını ve HuskHomes uyum durumunu gösterir'],
+            ['`/ghostbridge tp <oyuncu>`', '`ghostbridge.tp`', 'Herhangi bir sunucudaki hayalet oyuncunun yanına BungeeCord/Velocity `Connect` + Redis ile ışınlar'],
             ['`/ghostbridge reload`', '`ghostbridge.admin`', '`config.yml` ayarlarını yeniler, eski zamanlayıcıları sızdırmadan Redis köprüsünü tazeler'],
           ],
         },
