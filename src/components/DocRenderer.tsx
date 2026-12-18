@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowUpRight, Hash, Info, Lightbulb, ShieldAlert } from 
 import type { Block, Lang } from '../data/types';
 import { CodeBlock, CodeTabs } from './CodeBlock';
 import { DocIcon } from './IconMap';
+import { UiShowcase } from './UiShowcase';
 
 interface DocRendererProps {
   blocks: Block[];
@@ -285,6 +286,45 @@ export function DocRenderer({ blocks, uiLang, onSelectPage }: DocRendererProps) 
                 ))}
               </ul>
             );
+
+          case 'showcase':
+            return <UiShowcase key={idx} uiLang={uiLang} />;
+
+          case 'gallery': {
+            const base = import.meta.env.BASE_URL;
+            return (
+              <div key={idx} className="my-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {block.items.map((item, gIdx) => (
+                  <figure
+                    key={gIdx}
+                    className="overflow-hidden rounded-xl border fd-border bg-[var(--fd-card)] shadow-xs"
+                  >
+                    <div className="flex items-center justify-center border-b fd-border bg-[#151619] p-3">
+                      <img
+                        src={item.src.startsWith('http') ? item.src : `${base}${item.src.replace(/^\.?\//, '')}`}
+                        alt={item.title}
+                        className="max-h-56 w-auto rounded object-contain"
+                        style={item.pixelated ? { imageRendering: 'pixelated' } : undefined}
+                      />
+                    </div>
+                    <figcaption className="p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[var(--fd-foreground)]">{item.title}</span>
+                        {item.badge ? (
+                          <span className="rounded bg-[var(--fd-primary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--fd-primary)]">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--fd-muted-foreground)]">
+                        {item.caption}
+                      </p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            );
+          }
         }
       })}
     </div>

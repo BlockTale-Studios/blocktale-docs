@@ -30,8 +30,19 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             '**3D Floating Item Displays:** Up to 3 rotating `ItemDisplay` entities hover above each stall so shoppers preview wares before opening the menu.',
             '**Global Search, Sorting & Partial Buy:** Search items across all stalls with sorting (`Cheapest`, `Newest`, `Priciest`, `A-Z`) and buy exact quantities (`1`, `8`, `16`, Half, Max, or slider).',
             '**Stall Tiers & Weekly Bidding:** 3 upgradeable stall tiers (expanding shelf slots `12 -> 18 -> 24` and lowering commission `10% -> 7% -> 4%`), plus weekly ownership auctions.',
-            '**Vault or Cross-Server Coins:** Hooks Vault automatically or runs Built-in Coins with Redis balance, mailbox, sale history, and real-time seller notifications.',
+            '**Vault, PlayerPoints or Cross-Server Coins:** Choose `internal`, `vault`, or `playerpoints` via `economy.provider` (`config.yml`), plus Redis mailbox & sale alerts.',
+            '**VIP Perks & PlaceholderAPI:** Dynamic `merchantstalls.limit.<slots>` and `merchantstalls.tax.<percent>` permissions plus `%merchantstalls_*%` placeholders for scoreboards & HUDs.',
+            '**Admin Inspect & Freeze GUI:** Inspect any player’s stall with `/stall admin inspect <player>`, freeze suspicious shops, confiscate items, or return listings to seller mail.',
           ],
+        },
+        {
+          type: 'heading',
+          id: 'visual-showcase',
+          level: 2,
+          text: 'Visual Showcase & UI Modes',
+        },
+        {
+          type: 'showcase',
         },
         {
           type: 'heading',
@@ -76,8 +87,19 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             '**3D Yüzen Teşhir (`ItemDisplay`):** Raftaki ilk 3 ürün tezgah üzerinde dönerek sergilenir; oyuncular menüyü açmadan satılan ürünleri görebilir.',
             '**Global Arama, Sıralama & Adetli Satın Alma:** Tüm pazarlarda ada göre arama (`En Ucuz`, `En Yeni`, `En Pahalı`, `A-Z`) ve miktar seçerek alma (`1 / 8 / 16 / Yarım / Tümü` veya kaydırıcı).',
             '**Tezgah Seviyeleri & Haftalık İhale:** `12 -> 18 -> 24` slot ve `%10 -> %7 -> %4` komisyon indirimi sunan 3 seviye + haftalık tezgah koruma teklifi.',
-            '**Vault veya Cross-Server Coin:** Vault varsa otomatik bağlanır; yoksa sunucular arası Redis destekli Coin, Posta Kutusu ve anlık satış bildirimlerini kullanır.',
+            '**Vault, PlayerPoints veya Cross-Server Coin:** `config.yml` içinde `economy.provider` ile `internal`, `vault` veya `playerpoints` seçin; Redis destekli posta ve bildirimlerle uyumlu çalışır.',
+            '**VIP Yetkileri & PlaceholderAPI:** Rütbe bazlı `merchantstalls.limit.<slot>` / `merchantstalls.tax.<yuzde>` izinleri ve scoreboard/tab için `%merchantstalls_*%` değişkenleri.',
+            '**Yönetici Teftiş & Dondurma (`/stall admin`):** Herhangi bir oyuncunun tezgahını canlı inceleyin, şüpheli dükkanları dondurun, eşyalara el koyun veya satıcı postasına iade edin.',
           ],
+        },
+        {
+          type: 'heading',
+          id: 'visual-showcase',
+          level: 2,
+          text: 'Görsel Önizleme ve Arayüz Modları',
+        },
+        {
+          type: 'showcase',
         },
         {
           type: 'heading',
@@ -230,7 +252,57 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Teleports directly to a stall location'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Creates a new stall at your current position'],
             ['`/stall remove <id>`', '`merchantstalls.admin`', 'Removes an existing stall and its world visuals'],
-            ['`/stall reload`', '`merchantstalls.admin`', 'Reloads `config.yml`, `menus.yml`, messages, Vault & resource packs'],
+            ['`/stall admin inspect <player>`', '`merchantstalls.admin`', 'Opens the 54-slot Admin Inspect GUI for that player’s stall'],
+            ['`/stall admin freeze|unfreeze <player>`', '`merchantstalls.admin`', 'Freezes or unfreezes a stall across Redis (blocks buying & owner edits)'],
+            ['`/stall admin remove <player> <slot> [refund]`', '`merchantstalls.admin`', 'Confiscates a single listing or returns it to seller mail when `refund` is passed'],
+            ['`/stall admin clear <player> [refund]`', '`merchantstalls.admin`', 'Clears all listed items from a stall (permanently or returned to seller mail)'],
+            ['`/stall reload`', '`merchantstalls.admin`', 'Reloads `config.yml`, `menus.yml`, messages, Economy provider & resource packs'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'vip-permissions',
+          level: 2,
+          text: 'Rank Permissions (VIP Shelf Capacity & Tax Discounts)',
+        },
+        {
+          type: 'p',
+          text: 'Grant dynamic numeric permissions via LuckPerms to boost shelf limits or reduce sales commission for VIP groups. Values are cached into the stall on login and listing creation so VIP sellers keep their perks even when offline.',
+        },
+        {
+          type: 'table',
+          headers: ['Permission Node', 'Range', 'Behavior'],
+          rows: [
+            ['`merchantstalls.limit.<amount>`', '`1` – `54`', 'Uses the highest granted value (`Math.max(tierSlots, permLimit)`). Multi-page Chest & Modern menus adapt automatically.'],
+            ['`merchantstalls.tax.<percent>`', '`0` – `100` (decimals e.g. `2.5`)', 'Applies the lowest granted commission rate (`Math.min(tierFee, permTax)`). Use `merchantstalls.tax.0` for tax-free ranks.'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'papi-placeholders',
+          level: 2,
+          text: 'PlaceholderAPI Variables',
+        },
+        {
+          type: 'p',
+          text: 'Automatically registered under the `merchantstalls` identifier when **PlaceholderAPI** is installed:',
+        },
+        {
+          type: 'table',
+          headers: ['Placeholder', 'Output Example', 'Description'],
+          rows: [
+            ['`%merchantstalls_coins%`', '`2,669`', 'Formatted balance from active economy provider (`Coins` / `Vault` / `PlayerPoints`)'],
+            ['`%merchantstalls_coins_raw%`', '`2669`', 'Unformatted numeric balance'],
+            ['`%merchantstalls_listings%`', '`9`', 'Count of items currently listed on player’s stall shelf'],
+            ['`%merchantstalls_max_listings%`', '`24`', 'Effective shelf slot capacity (including tier + `merchantstalls.limit.*`)'],
+            ['`%merchantstalls_tax%`', '`4` / `2.5`', 'Effective seller tax percentage (including tier + `merchantstalls.tax.*`)'],
+            ['`%merchantstalls_sales%`', '`42`', 'Total completed sales count'],
+            ['`%merchantstalls_revenue%`', '`18,450`', 'Formatted net lifetime sales revenue'],
+            ['`%merchantstalls_revenue_raw%`', '`18450`', 'Unformatted net lifetime sales revenue'],
+            ['`%merchantstalls_level%`', '`3`', 'Owned stall level (`0` if unowned)'],
+            ['`%merchantstalls_stall_name%`', '`My Shop`', 'Effective stall name (`-` if unowned)'],
+            ['`%merchantstalls_frozen%`', '`false`', '`true` if stall is frozen by an administrator'],
+            ['`%merchantstalls_ui_mode%`', '`modern` / `classic`', 'Player’s active interface preference'],
           ],
         },
         {
@@ -287,7 +359,57 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Belirtilen tezgahın konumuna ışınlar'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Bulunduğunuz noktada yeni pazar tezgahı oluşturur'],
             ['`/stall remove <id>`', '`merchantstalls.admin`', 'Belirtilen tezgahı ve dünyadaki görsellerini siler'],
-            ['`/stall reload`', '`merchantstalls.admin`', '`config.yml`, `menus.yml`, mesajlar, Vault ve paket sunucusunu yeniler'],
+            ['`/stall admin inspect <oyuncu>`', '`merchantstalls.admin`', 'Oyuncunun tezgahını 54 slotluk Admin Teftiş GUI’sinde açar'],
+            ['`/stall admin freeze|unfreeze <oyuncu>`', '`merchantstalls.admin`', 'Tezgahı Redis çapında dondurur veya kilidini açar (satış/düzenleme kapanır)'],
+            ['`/stall admin remove <oyuncu> <slot> [refund]`', '`merchantstalls.admin`', 'Tek ilanı siler (`refund` yazılırsa eşyayı satıcı postasına iade eder)'],
+            ['`/stall admin clear <oyuncu> [refund]`', '`merchantstalls.admin`', 'Tezgahtaki tüm ürünleri temizler (`refund` ile postaya iade edilebilir)'],
+            ['`/stall reload`', '`merchantstalls.admin`', '`config.yml`, `menus.yml`, mesajlar, Ekonomi sağlayıcısı ve paket sunucusunu yeniler'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'vip-permissions',
+          level: 2,
+          text: 'Rütbe İzinleri (VIP Raf Limiti ve Vergi İndirimi)',
+        },
+        {
+          type: 'p',
+          text: 'LuckPerms ile rütbelere özel sayısal yetkiler vererek ekstra raf slotu veya düşük komisyon tanımlayabilirsiniz. İzinler oyuncu giriş yaptığında/eşya eklediğinde tezgahta saklandığı için VIP satıcı çevrimdışıyken de indirimleri geçerli kalır.',
+        },
+        {
+          type: 'table',
+          headers: ['Yetki Düğümü', 'Aralık', 'Davranış'],
+          rows: [
+            ['`merchantstalls.limit.<adet>`', '`1` – `54`', 'Tanımlı en yüksek limiti kullanır (`Math.max(seviyeSlot, izinLimit)`). Menüler sayfalama yapısına otomatik uyum sağlar.'],
+            ['`merchantstalls.tax.<yuzde>`', '`0` – `100` (ondalık destekli, ör. `2.5`)', 'En düşük komisyon oranını uygular (`Math.min(seviyeVergi, izinVergi)`). Vergisiz satış için `merchantstalls.tax.0` verin.'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'papi-placeholders',
+          level: 2,
+          text: 'PlaceholderAPI Değişkenleri',
+        },
+        {
+          type: 'p',
+          text: 'Sunucuda **PlaceholderAPI** kuruluysa `merchantstalls` ön ekiyle otomatik kayıt olur:',
+        },
+        {
+          type: 'table',
+          headers: ['Placeholder', 'Örnek Çıktı', 'Açıklama'],
+          rows: [
+            ['`%merchantstalls_coins%`', '`2,669`', 'Aktif ekonomi sağlayıcısındaki (`internal` / `vault` / `playerpoints`) formatlı bakiye'],
+            ['`%merchantstalls_coins_raw%`', '`2669`', 'Ham sayısal bakiye'],
+            ['`%merchantstalls_listings%`', '`9`', 'Tezgah rafındaki aktif ilan sayısı'],
+            ['`%merchantstalls_max_listings%`', '`24`', 'Seviye + `merchantstalls.limit.*` dahil maksimum raf kapasitesi'],
+            ['`%merchantstalls_tax%`', '`4` / `2.5`', 'Geçerli komisyon yüzdesi (seviye + `merchantstalls.tax.*` dahil)'],
+            ['`%merchantstalls_sales%`', '`42`', 'Toplam tamamlanan satış adedi'],
+            ['`%merchantstalls_revenue%`', '`18,450`', 'Komisyon sonrası toplam net satış geliri (formatlı)'],
+            ['`%merchantstalls_revenue_raw%`', '`18450`', 'Ham toplam net satış geliri'],
+            ['`%merchantstalls_level%`', '`3`', 'Tezgah seviyesi (tezgah yoksa `0`)'],
+            ['`%merchantstalls_stall_name%`', '`Dükkanım`', 'Tezgahın adı (yoksa `-`)'],
+            ['`%merchantstalls_frozen%`', '`false`', 'Tezgah yönetici tarafından dondurulmuşsa `true`'],
+            ['`%merchantstalls_ui_mode%`', '`modern` / `classic`', 'Oyuncunun aktif arayüz tercihi'],
           ],
         },
         {
@@ -334,7 +456,7 @@ ui:
   allow-player-switch: true
 
 economy:
-  use-vault: true
+  provider: internal
   starting-balance: 1000
   currency-name: "Coins"
   currency-symbol: ""
@@ -400,6 +522,7 @@ redis:
           type: 'table',
           headers: ['Path', 'Default', 'Description'],
           rows: [
+            ['`economy.provider`', '`internal`', 'Economy backend: `internal` (Redis Coins), `vault` (EssentialsX/CMI via Vault), or `playerpoints`'],
             ['`ui.prefer-dialogs`', '`false`', '`false` opens Classic Chest UI by default for everyone; `true` defaults `1.21.6+` to Modern UI'],
             ['`ui.allow-player-switch`', '`true`', 'Allows `1.21.6+` players to toggle Modern vs Classic UI via `/stall mod` or menu button'],
             ['`stalls.week-duration-hours`', '`168`', 'Weekly auction countdown length (168h = 7 days); highest bidder claims the stall on rotation'],
@@ -426,7 +549,7 @@ ui:
   allow-player-switch: true
 
 economy:
-  use-vault: true
+  provider: internal
   starting-balance: 1000
   currency-name: "Coins"
   currency-symbol: ""
@@ -494,6 +617,7 @@ redis:
           type: 'table',
           headers: ['Ayar Yolu', 'Varsayılan', 'Açıklama'],
           rows: [
+            ['`economy.provider`', '`internal`', 'Ekonomi altyapısı: `internal` (Redis Coin), `vault` (EssentialsX/CMI) veya `playerpoints`'],
             ['`ui.prefer-dialogs`', '`false`', '`false` iken `1.21.8+` dahil herkese varsayılan Klasik Sandık açılır; `true` iken Modern Menü varsayılan olur'],
             ['`ui.allow-player-switch`', '`true`', 'İsteyen oyuncuların menü butonu veya `/stall mod` ile görünüm değiştirmesine izin verir'],
             ['`stalls.week-duration-hours`', '`168`', 'Haftalık tezgah süresi (`168` saat = 7 gün). Süre sonunda en yüksek teklifi veren devralır'],
@@ -813,6 +937,44 @@ chest:
             },
           ],
         },
+        {
+          type: 'heading',
+          id: 'pack-gallery',
+          level: 2,
+          text: 'Bundled Resource Pack Gallery',
+        },
+        {
+          type: 'gallery',
+          items: [
+            {
+              src: './screenshots/ingame-manage-tr.png',
+              title: 'In-Game Capture — Manage Menu',
+              badge: 'Paper 26.2 + Pack',
+              caption: 'Actual in-game textured chest GUI with custom buttons, auction countdown, and instant bag click listing.',
+            },
+            {
+              src: './screenshots/tex-en-upgrade.png',
+              title: 'Tier Upgrades Sheet (`upgrade.png`)',
+              badge: 'Pixel UI',
+              pixelated: true,
+              caption: '3-tier progression layout showing 12 → 18 → 24 slots and decreasing tax rates.',
+            },
+            {
+              src: './screenshots/tex-en-buy.png',
+              title: 'Quantity Selector Sheet (`buy.png`)',
+              badge: 'Pixel UI',
+              pixelated: true,
+              caption: 'Preset amounts (1 / 8 / 16 / Half / Max) plus -1/+1 buttons and stack preview.',
+            },
+            {
+              src: './screenshots/tex-en-search.png',
+              title: 'Global Search Sheet (`search.png`)',
+              badge: 'Pixel UI',
+              pixelated: true,
+              caption: 'Marketplace item search screen with Clear Filter, Sort Order, and Find controls.',
+            },
+          ],
+        },
       ],
     },
     tr: {
@@ -854,6 +1016,44 @@ chest:
             {
               title: 'Ana Paketi Yeniden Derleyin',
               body: 'Nexo/ItemsAdder paketinizi reload edin. Eklenti `merchantstalls:*` font ve dokularını otomatik okuyacaktır.',
+            },
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'pack-gallery',
+          level: 2,
+          text: 'Paket Görselleri ve Ekran Görüntüsü',
+        },
+        {
+          type: 'gallery',
+          items: [
+            {
+              src: './screenshots/ingame-manage-tr.png',
+              title: 'Oyun İçi Görünüm — Tezgah Yönetimi',
+              badge: 'Paper 26.2 + Pack',
+              caption: 'Özel dokulu Yönetim menüsü, haftalık ihale sayacı ve alt envanterden tek tıkla eşya ekleme.',
+            },
+            {
+              src: './screenshots/tex-en-upgrade.png',
+              title: 'Seviye Yükseltme Şablonu (`upgrade.png`)',
+              badge: 'Piksel UI',
+              pixelated: true,
+              caption: '12 → 18 → 24 raf kapasitesi ve komisyon indirimlerini gösteren yükseltme arayüzü.',
+            },
+            {
+              src: './screenshots/tex-en-buy.png',
+              title: 'Adet Seçim Şablonu (`buy.png`)',
+              badge: 'Piksel UI',
+              pixelated: true,
+              caption: 'Hızlı presetler (1 / 8 / 16 / Yarım / Tümü), -1/+1 ve Satın Al onay alanı.',
+            },
+            {
+              src: './screenshots/tex-en-search.png',
+              title: 'Global Arama Şablonu (`search.png`)',
+              badge: 'Piksel UI',
+              pixelated: true,
+              caption: 'Filtre temizleme, sıralama döngüsü ve kelime arama butonlu pazar arama paneli.',
             },
           ],
         },

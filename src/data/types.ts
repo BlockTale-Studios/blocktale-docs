@@ -2,6 +2,14 @@ export type Lang = 'en' | 'tr';
 
 export type DocResource = 'all' | 'merchantstalls' | 'ghostbridge';
 
+export interface GalleryItem {
+  src: string;
+  title: string;
+  caption: string;
+  badge?: string;
+  pixelated?: boolean;
+}
+
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'heading'; id: string; level: 2 | 3; text: string }
@@ -11,7 +19,9 @@ export type Block =
   | { type: 'steps'; items: { title: string; body: string; code?: { lang: 'yaml' | 'bash' | 'json'; value: string } }[] }
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'cards'; items: { title: string; description: string; badge?: string; targetSlug: string; icon: string }[] }
-  | { type: 'list'; items: string[] };
+  | { type: 'list'; items: string[] }
+  | { type: 'gallery'; items: GalleryItem[] }
+  | { type: 'showcase' };
 
 export interface LocalizedDocContent {
   title: string;

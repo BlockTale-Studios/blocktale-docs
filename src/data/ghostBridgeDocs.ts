@@ -39,7 +39,8 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             ['Cross-Server Combat', 'Any → Owner Server', 'Attacker reach, attack cooldown, crit check, Knockback enchantments, hurt animation & sound verified server-side via `HitData`'],
             ['Blocks & Interactions', 'All ↔ All', 'Place/break updates plus doors, trapdoors, gates, levers, and buttons snapped immediately after interact tick'],
             ['Containers & Lids', 'All ↔ All (Redis Hash)', 'Chests/double chests/barrels sync inventory items + open/close lid animations with timestamped cache protection against duplication'],
-            ['Mobs & Dropped Items', 'Owner → All Viewers', 'Non-player mobs, babies, glowing/fire flags, custom names, cached mob equipment, and dropped `Item` stacks with automatic stale eviction'],
+            ['Multi-World Isolation', 'Per-World Viewers', 'Mirrors `mirror-worlds` (`world`, `world_nether`, `world_the_end`…); automatically despawns old-world ghosts when crossing portals'],
+            ['Performance & Diagnostics', 'Main-Thread Safe', 'Delta-cached entity NBT/equipment encoding (zero GZIP overhead on idle mobs), off-thread JSON serialization, and `/ghostbridge status`'],
           ],
         },
       ],
@@ -78,6 +79,8 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             ['Blok & Etkileşimler', 'Tümü ↔ Tümü', 'Blok koyma/kırma yanında kapılar, tuzak kapıları, çit kapıları, şalter ve buton durumları'],
             ['Sandık İçeriği & Kapak', 'Tümü ↔ Tümü (Redis Hash)', 'Tek/çift sandık & varil envanteri + açılma/kapanma kapağı animasyonu; zaman damgalı dupe önleme önbelleği'],
             ['Mob & Düşen Eşyalar', 'Sahip → Diğer Sunucular', 'Normal moblar, bebek durumu, yanma/parlama, özel isim, önbellekli mob ekipmanı ve yerdeki eşyalar (otomatik stale temizliği)'],
+            ['Çoklu Dünya & Portal İzolasyonu', 'Dünya Bazlı Görünürlük', '`mirror-worlds` (`world`, `world_nether`, `world_the_end`) listesini aynı anda aynalar; portal geçişlerinde eski dünya ghostlarını temizler'],
+            ['Performans & Teşhis', 'Ana Thread Dostu', 'Ekipman/NBT değişim önbelleği, thread dışı JSON serileştirme ve Redis gecikme ölçen `/ghostbridge status` komutu'],
           ],
         },
       ],
@@ -102,14 +105,14 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             },
             {
               title: 'Prepare Matching Worlds on Each Server',
-              body: 'Give each Paper server (`shard-1` .. `shard-6`) an identical starting world map under the same folder name (`world` by default) so coordinates align 1-to-1.',
+              body: 'Give each Paper server (`shard-1` .. `shard-6`) matching world folder names (`world`, `world_nether`, `world_the_end`) so coordinates align 1-to-1 across dimensions.',
             },
             {
               title: 'Deploy GhostBridge.jar With Unique server-id',
-              body: 'Put `GhostBridge-1.0.0.jar` in each server’s `plugins/` folder and assign a **strictly unique** `server-id` in every `config.yml`.',
+              body: 'Put `GhostBridge-1.0.0.jar` in each server’s `plugins/` folder, list all dimensions under `mirror-worlds:`, and run `/ghostbridge status` to verify Redis latency and synced world counts.',
               code: {
                 lang: 'yaml',
-                value: 'server-id: "node-3"\nmirror-world: world\ntick-interval: 2',
+                value: 'server-id: "node-3"\nmirror-worlds:\n  - world\n  - world_nether\n  - world_the_end\ntick-interval: 2',
               },
             },
           ],
@@ -138,14 +141,14 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
             },
             {
               title: 'Eşleşen Dünya Haritalarını Koyun',
-              body: 'Tüm sunucularda (`node-1` … `node-6`) aynı dünya klasör adını (`mirror-world: world`) ve aynı başlangıç haritasını kullanın.',
+              body: 'Tüm sunucularda (`node-1` … `node-6`) aynı dünya klasör adlarını (`world`, `world_nether`, `world_the_end`) ve aynı başlangıç haritasını kullanın.',
             },
             {
               title: 'Her Sunucuya Benzersiz server-id Verin',
-              body: '`GhostBridge-1.0.0.jar` dosyasını tüm sunucuların `plugins/` klasörüne atın ve her birinin `config.yml` dosyasındaki `server-id` değerini benzersiz yapın.',
+              body: '`GhostBridge-1.0.0.jar` dosyasını tüm sunucuların `plugins/` klasörüne atın, `mirror-worlds:` listesini tanımlayın ve `/ghostbridge status` ile Redis gecikmesini test edin.',
               code: {
                 lang: 'yaml',
-                value: 'server-id: "sunucu-3"\nmirror-world: world\ntick-interval: 2',
+                value: 'server-id: "sunucu-3"\nmirror-worlds:\n  - world\n  - world_nether\n  - world_the_end\ntick-interval: 2',
               },
             },
           ],
@@ -180,7 +183,10 @@ export const GHOST_BRIDGE_DOCS: DocPage[] = [
               lang: 'yaml',
               code: `role: authority
 server-id: auth-1
-mirror-world: world
+mirror-worlds:
+  - world
+  - world_nether
+  - world_the_end
 tick-interval: 2
 sync:
   blocks: true
@@ -203,7 +209,10 @@ redis:
               lang: 'yaml',
               code: `role: showcase
 server-id: node-2
-mirror-world: world
+mirror-worlds:
+  - world
+  - world_nether
+  - world_the_end
 tick-interval: 2
 sync:
   blocks: true
@@ -228,7 +237,7 @@ redis:
           rows: [
             ['`role`', '`authority`', 'Use `authority` on your primary world clock node and `showcase` on secondary shard nodes'],
             ['`server-id`', '`auth-1`', 'Unique identifier for this node across the entire Redis cluster'],
-            ['`mirror-world`', '`world`', 'Name of the Bukkit world mirrored between servers'],
+            ['`mirror-worlds`', '`[world, world_nether, world_the_end]`', 'List of Bukkit world names mirrored simultaneously (legacy single `mirror-world` fallback also supported)'],
             ['`tick-interval`', '`2`', 'Sync broadcast interval in server ticks (`1` = 20Hz ultra-smooth, `2` = 10Hz balanced)'],
             ['`sync.blocks`', '`true`', 'Toggles mirroring of block place/break, doors, trapdoors, gates, levers, and buttons'],
             ['`sync.containers`', '`true`', 'Toggles chest/barrel inventory state persistence & open/close lid animations'],
@@ -238,6 +247,20 @@ redis:
             ['`sync.time`', '`true`', 'Mirrors full world time & `ADVANCE_TIME` rule from environment authority'],
             ['`sync.weather`', '`true`', 'Mirrors rain, thunder, storm durations & `ADVANCE_WEATHER` rule'],
             ['`environment.authority`', '`auto`', '`auto` publishes time/weather when `role: authority` and follows when `role: showcase` (`true`/`false` overrides)'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'gb-commands',
+          level: 2,
+          text: 'Admin Commands (`/ghostbridge`)',
+        },
+        {
+          type: 'table',
+          headers: ['Command', 'Permission', 'Description'],
+          rows: [
+            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Measures live Redis latency (`ms`), lists `mirror-worlds`, ghost player/entity counts, and Environment role'],
+            ['`/ghostbridge reload`', '`ghostbridge.admin`', 'Cleanly restarts Redis Pub/Sub & listeners with updated `config.yml` settings without duplicate tasks'],
           ],
         },
       ],
@@ -256,7 +279,10 @@ redis:
               lang: 'yaml',
               code: `role: authority
 server-id: auth-1
-mirror-world: world
+mirror-worlds:
+  - world
+  - world_nether
+  - world_the_end
 tick-interval: 2
 sync:
   blocks: true
@@ -279,7 +305,10 @@ redis:
               lang: 'yaml',
               code: `role: showcase
 server-id: node-2
-mirror-world: world
+mirror-worlds:
+  - world
+  - world_nether
+  - world_the_end
 tick-interval: 2
 sync:
   blocks: true
@@ -304,7 +333,7 @@ redis:
           rows: [
             ['`role`', '`authority`', 'Ana saat/hava durumu sunucusuna `authority`, diğer düğümlere `showcase` yazın'],
             ['`server-id`', '`auth-1`', 'Bu sunucuyu ağdaki diğer tüm sunuculardan ayıran benzersiz kimlik'],
-            ['`mirror-world`', '`world`', 'Senkronize edilecek Bukkit dünya klasör adı'],
+            ['`mirror-worlds`', '`[world, world_nether, world_the_end]`', 'Aynı anda senkronize edilecek dünyalar listesi (tekli eski `mirror-world` anahtarını da geriye dönük destekler)'],
             ['`tick-interval`', '`2`', 'Konum yayın sıklığı (`1` = saniyede 20 paket, `2` = saniyede 10 paket)'],
             ['`sync.blocks`', '`true`', 'Blok koyma/kırma ve kapı/şalter/buton etkileşim aynalamasını açar'],
             ['`sync.containers`', '`true`', 'Sandık/varil envanteri ve kapak animasyonu senkronunu yönetir'],
@@ -314,6 +343,20 @@ redis:
             ['`sync.time`', '`true`', 'Gündüz/gece saatini ve `ADVANCE_TIME` kuralını senkronize eder'],
             ['`sync.weather`', '`true`', 'Yağmur, gök gürültülü fırtına ve sürelerini senkronize eder'],
             ['`environment.authority`', '`auto`', '`auto` iken sadece `role: authority` saat/hava durumu yayınlar (`true`/`false` zorlanabilir)'],
+          ],
+        },
+        {
+          type: 'heading',
+          id: 'gb-commands',
+          level: 2,
+          text: 'Yönetici Komutları (`/ghostbridge`)',
+        },
+        {
+          type: 'table',
+          headers: ['Komut', 'Yetki', 'Açıklama'],
+          rows: [
+            ['`/ghostbridge status` (`/gb`, `/ghost`)', '`ghostbridge.admin`', 'Anlık Redis ping gecikmesini (`ms`), aktif dünyaları (`mirror-worlds`), ghost sayılarını ve saat/hava rolünü gösterir'],
+            ['`/ghostbridge reload`', '`ghostbridge.admin`', '`config.yml` ayarlarını yeniler, eski zamanlayıcıları sızdırmadan Redis köprüsünü tazeler'],
           ],
         },
       ],

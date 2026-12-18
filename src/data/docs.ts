@@ -131,6 +131,15 @@ export function pageToMarkdown(page: DocPage, lang: Lang): string {
         }
         lines.push('');
         break;
+      case 'gallery':
+        for (const item of block.items) {
+          lines.push(`![${item.title}](${item.src}) — ${item.caption}`);
+        }
+        lines.push('');
+        break;
+      case 'showcase':
+        lines.push('*[Interactive UI & Resource Pack Showcase]*', '');
+        break;
     }
   }
 
@@ -178,6 +187,14 @@ function extractBlockSearchText(blocks: Block[]): string {
         break;
       case 'list':
         parts.push(...block.items);
+        break;
+      case 'gallery':
+        for (const item of block.items) {
+          parts.push(item.title, item.caption);
+        }
+        break;
+      case 'showcase':
+        parts.push('Classic Chest UI Modern Wide Menu Dialog 1.21.4 Legacy Resource Pack');
         break;
     }
   }
