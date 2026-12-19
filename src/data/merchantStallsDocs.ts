@@ -253,7 +253,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Teleports directly to a stall location'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Creates a new stall at your current position'],
             ['`/stall remove <id>`', '`merchantstalls.admin`', 'Removes an existing stall and its world visuals'],
-            ['`/stall admin inspect <player>`', '`merchantstalls.admin`', 'Opens the 54-slot Admin Inspect GUI for that player’s stall'],
+            ['`/stall admin inspect <player>`', '`merchantstalls.admin`', 'Opens the Admin Inspect menu for that player’s stall'],
             ['`/stall admin freeze|unfreeze <player>`', '`merchantstalls.admin`', 'Freezes or unfreezes a stall across Redis (blocks buying & owner edits)'],
             ['`/stall admin remove <player> <slot> [refund]`', '`merchantstalls.admin`', 'Confiscates a single listing or returns it to seller mail when `refund` is passed'],
             ['`/stall admin clear <player> [refund]`', '`merchantstalls.admin`', 'Clears all listed items from a stall (permanently or returned to seller mail)'],
@@ -362,7 +362,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
             ['`/stall tp <id>`', '`merchantstalls.tp`', 'Belirtilen tezgahın konumuna ışınlar'],
             ['`/stall create [id]`', '`merchantstalls.admin`', 'Bulunduğunuz noktada yeni pazar tezgahı oluşturur'],
             ['`/stall remove <id>`', '`merchantstalls.admin`', 'Belirtilen tezgahı ve dünyadaki görsellerini siler'],
-            ['`/stall admin inspect <oyuncu>`', '`merchantstalls.admin`', 'Oyuncunun tezgahını 54 slotluk Admin Teftiş GUI’sinde açar'],
+            ['`/stall admin inspect <oyuncu>`', '`merchantstalls.admin`', 'Oyuncunun tezgahını Admin Teftiş menüsünde açar'],
             ['`/stall admin freeze|unfreeze <oyuncu>`', '`merchantstalls.admin`', 'Tezgahı Redis çapında dondurur veya kilidini açar (satış/düzenleme kapanır)'],
             ['`/stall admin remove <oyuncu> <slot> [refund]`', '`merchantstalls.admin`', 'Tek ilanı siler (`refund` yazılırsa eşyayı satıcı postasına iade eder)'],
             ['`/stall admin clear <oyuncu> [refund]`', '`merchantstalls.admin`', 'Tezgahtaki tüm ürünleri temizler (`refund` ile postaya iade edilebilir)'],
@@ -705,15 +705,15 @@ redis:
               filename: 'plugins/MerchantStalls/menus.yml',
               lang: 'yaml',
               code: `dialogs:
-  panel-width: 396
+  panel-width: 474
   desc-width: 344
   col2-button-width: 178
   col3-button-width: 122
-  items-per-page: 5
+  items-per-page: 4
   browse-per-page: 8
   show-player-heads: true
   png-mode: auto
-  show-title-logo: true
+  show-title-logo: false
   title-left-pad: 0
   buy-presets: [1, 8, 16]
 
@@ -842,15 +842,15 @@ chest:
               filename: 'plugins/MerchantStalls/menus.yml',
               lang: 'yaml',
               code: `dialogs:
-  panel-width: 396
+  panel-width: 474
   desc-width: 344
   col2-button-width: 178
   col3-button-width: 122
-  items-per-page: 5
+  items-per-page: 4
   browse-per-page: 8
   show-player-heads: true
   png-mode: auto
-  show-title-logo: true
+  show-title-logo: false
   title-left-pad: 0
   buy-presets: [1, 8, 16]
 
