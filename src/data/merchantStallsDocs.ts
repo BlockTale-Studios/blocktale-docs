@@ -515,6 +515,7 @@ stalls:
 
 resource-pack:
   enabled: true
+  assume-external-pack: false
   host: "127.0.0.1"
   port: 8085
   required: false
@@ -549,6 +550,7 @@ redis:
             ['`stalls.levels.1..3`', '`12 / 18 / 24`', 'Shelf capacity, commission rate %, and upgrade cost per stall tier'],
             ['`stalls.floating-display.max-items`', '`3`', 'Maximum 3D rotating showcase items rendered above each stall (`1` – `3`)'],
             ['`resource-pack.prefer-external-files`', '`true`', 'Serves modified ZIPs from `plugins/MerchantStalls/resource-packs/` when present'],
+            ['`resource-pack.assume-external-pack`', '`false`', 'Enable (`true`) when Nexo/ItemsAdder handles pack delivery (`resource-pack.enabled: false`) so PNG UI renders automatically'],
           ],
         },
       ],
@@ -626,6 +628,7 @@ stalls:
 
 resource-pack:
   enabled: true
+  assume-external-pack: false
   host: "127.0.0.1"
   port: 8085
   required: false
@@ -660,6 +663,7 @@ redis:
             ['`stalls.levels.1..3`', '`12 / 18 / 24`', 'Her tezgah seviyesinin raf slot sayısı, satış kesintisi (%) ve yükseltme bedeli'],
             ['`stalls.floating-display.max-items`', '`3`', 'Tezgahın üzerinde dönerek gösterilecek en fazla 3D eşya sayısı (`1–3`)'],
             ['`resource-pack.prefer-external-files`', '`true`', '`plugins/MerchantStalls/resource-packs/` içindeki düzenlenmiş zip dosyalarına öncelik verir'],
+            ['`resource-pack.assume-external-pack`', '`false`', 'Paketi Nexo/ItemsAdder gönderiyorsa (`resource-pack.enabled: false`) PNG Dialog ve ikonların aktif olması için `true` yapın'],
           ],
         },
       ],
@@ -701,13 +705,16 @@ redis:
               filename: 'plugins/MerchantStalls/menus.yml',
               lang: 'yaml',
               code: `dialogs:
-  panel-width: 390
-  desc-width: 310
+  panel-width: 396
+  desc-width: 344
   col2-button-width: 178
   col3-button-width: 122
   items-per-page: 5
   browse-per-page: 8
   show-player-heads: true
+  png-mode: auto
+  show-title-logo: true
+  title-left-pad: 0
   buy-presets: [1, 8, 16]
 
 chest:
@@ -799,7 +806,7 @@ chest:
             ['`upgrade`', '`tiers.1..3.{material, center-slot, hit-slots}`, `fillers`', '`hit-slots` fill invisible clickable hitboxes around each card icon'],
             ['`buy-qty`', '`preview-slot`, `preset-slots`, `preset-values`, `back-slots`, `minus-slots`, `plus-slots`, `confirm-slots`, `fillers`', '`preset-values`: `-2` resolves to half stock, `-1` resolves to full stock'],
             ['`search`', '`clear-slots`, `sort-slots`, `find-slots`, `*-material`, `fillers`', 'Right-hand control panel for clearing, sorting, and typing keywords'],
-            ['`dialogs`', '`panel-width`, `desc-width`, `col2-button-width`, `col3-button-width`, `items-per-page`, `browse-per-page`, `show-player-heads`, `buy-presets`', 'Controls dimensions, pagination density, and skin heads in Modern UI'],
+            ['`dialogs`', '`panel-width`, `desc-width`, `col2-button-width`, `col3-button-width`, `items-per-page`, `browse-per-page`, `show-player-heads`, `png-mode`, `show-title-logo`, `title-left-pad`, `buy-presets`', 'Controls PNG canvas Dialog mode (`auto` | `always` | `never`), title logo badge, pagination density, and skin heads in Modern UI'],
           ],
         },
       ],
@@ -835,13 +842,16 @@ chest:
               filename: 'plugins/MerchantStalls/menus.yml',
               lang: 'yaml',
               code: `dialogs:
-  panel-width: 390
-  desc-width: 310
+  panel-width: 396
+  desc-width: 344
   col2-button-width: 178
   col3-button-width: 122
   items-per-page: 5
   browse-per-page: 8
   show-player-heads: true
+  png-mode: auto
+  show-title-logo: true
+  title-left-pad: 0
   buy-presets: [1, 8, 16]
 
 chest:
@@ -920,7 +930,7 @@ chest:
             ['`upgrade`', '`tiers.1..3.{material, center-slot, hit-slots}`, `fillers`', '`hit-slots` seviye kartının etrafındaki tıklanabilir görünmez alanlardır'],
             ['`buy-qty`', '`preview-slot`, `preset-slots`, `preset-values`, `back-slots`, `minus-slots`, `plus-slots`, `confirm-slots`, `fillers`', '`preset-values` içinde `-2` yarı stok, `-1` tam stok anlamına gelir'],
             ['`search`', '`clear-slots`, `sort-slots`, `find-slots`, `*-material`, `fillers`', 'Temizleme, sıralama ve kelime arama sağ kontrol butonları'],
-            ['`dialogs`', '`panel-width`, `desc-width`, `col2-button-width`, `col3-button-width`, `items-per-page`, `browse-per-page`, `show-player-heads`, `buy-presets`', 'Modern Menü piksel genişlikleri, sayfa başı ürün adedi ve kafalar'],
+            ['`dialogs`', '`panel-width`, `desc-width`, `col2-button-width`, `col3-button-width`, `items-per-page`, `browse-per-page`, `show-player-heads`, `png-mode`, `show-title-logo`, `title-left-pad`, `buy-presets`', 'PNG Canvas Dialog modunu (`auto` | `always` | `never`), başlık logosunu, piksel genişliklerini, sayfa yoğunluğunu ve oyuncu kafalarını yönetir'],
           ],
         },
       ],
@@ -969,7 +979,7 @@ chest:
             },
             {
               title: 'Keep Client UI Styling Consistent',
-              body: 'Once merged into your primary pack, rebuild your Nexo/ItemsAdder pack and upload as usual. MerchantStalls references `merchantstalls:*` fonts, models, and tooltips automatically.',
+              body: 'Once merged into your primary pack, set `resource-pack.assume-external-pack: true` in `config.yml` (or `dialogs.png-mode: always` in `menus.yml`), rebuild your Nexo/ItemsAdder pack, and reload. MerchantStalls references `merchantstalls:*` fonts, PNG Dialog banners, models, and tooltips automatically.',
             },
           ],
         },
