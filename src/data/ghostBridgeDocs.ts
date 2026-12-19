@@ -452,7 +452,7 @@ redis:
       blocks: [
         {
           type: 'p',
-          text: '**GhostAPI-1.0.0.jar** is a standalone Java `21+` microservice (zero Node.js required, safe for ProGuard/bytecode obfuscation) that reads the live `ghost:players` hash from Redis and serves authenticated JSON endpoints for web panels, Discord bots, or stores. On first launch it auto-generates `config.properties` with a cryptographically random `api-key`.',
+          text: '**GhostAPI-1.0.0.jar** is a lightweight, standalone Java `21+` microservice that reads live cross-server player states from Redis and serves authenticated JSON endpoints for web panels, Discord bots, or stores. On first launch it auto-generates `config.properties` with a cryptographically random `api-key`.',
         },
         {
           type: 'heading',
@@ -504,11 +504,11 @@ curl -H "x-api-key: your-secret-key" http://127.0.0.1:8080/players`,
     tr: {
       eyebrow: 'GhostBridge',
       title: 'Ghost REST API',
-      description: 'Obfuscation uyumlu bağımsız Java JAR ile sunucular arası anlık oyuncu verilerini güvenli HTTP JSON uçlarından okuyun.',
+      description: 'Bağımsız Java HTTP servisiyle sunucular arası anlık oyuncu verilerini güvenli JSON uçlarından okuyun.',
       blocks: [
         {
           type: 'p',
-          text: '**GhostAPI-1.0.0.jar**, Node.js gerektirmeyen ve Java obfuscator (ProGuard vb.) ile paketlenebilen bağımsız bir Java `21+` servisidir. GhostBridge düğümlerinin Redis `ghost:players` hash’ine yazdığı canlı oyuncu durumlarını web panelleri veya Discord botları için sunar. İlk açılışta rastgele güvenli `api-key` içeren `config.properties` dosyasını otomatik oluşturur.',
+          text: '**GhostAPI-1.0.0.jar**, harici çalışma zamanı gerektirmeyen bağımsız ve yüksek performanslı bir Java `21+` servisidir. GhostBridge sunucularının Redis’e yazdığı anlık oyuncu verilerini web panelleri, mağazalar ve Discord botları için güvenli JSON uçları üzerinden sunar. İlk açılışta rastgele üretilmiş `api-key` içeren `config.properties` dosyasını otomatik oluşturur.',
         },
         {
           type: 'heading',

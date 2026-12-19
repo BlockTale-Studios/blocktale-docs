@@ -57,7 +57,7 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
             {
               title: 'Ghost REST API',
               badge: 'HTTP + Redis',
-              description: 'Lightweight Node.js + Express REST microservice exposing live cross-server player coordinates, equipment, and world presence over JSON.',
+              description: 'Lightweight standalone Java REST microservice exposing live cross-server player coordinates, equipment, and world presence over JSON.',
               targetSlug: 'gb-api',
               icon: 'webhook',
             },
@@ -73,7 +73,7 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
           type: 'table',
           headers: ['Component', 'Requirement', 'Notes'],
           rows: [
-            ['Server Software', 'Paper / Leaf / Folia `26.2+`', 'Single hybrid JAR (`folia-supported: true`) built against `paperDevBundle 26.2.build.135-stable`'],
+            ['Server Software', 'Paper / Leaf / Folia `26.2+`', 'Single hybrid JAR engineered for Paper, Leaf, and multi-threaded Folia regions'],
             ['Java Runtime', 'Java `21` – `25`', 'Compiled with Java 25 toolchain; Paper 26.2 requires Java 21/25'],
             ['Client Support', 'Minecraft `1.21.4` – `26.x`', 'Use ViaVersion + ViaBackwards for mixed client versions'],
             ['Redis', 'Redis `6+` / `7+` / Valkey', 'Required for GhostBridge; optional for MerchantStalls multi-server sync'],
@@ -134,7 +134,7 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
             {
               title: 'Ghost REST API',
               badge: 'HTTP + Redis',
-              description: 'Sunuculardaki tüm çevrimiçi oyuncuların konum, dünya ve durum bilgilerini JSON formatında döndüren hafif Express + Redis servisi.',
+              description: 'Sunuculardaki tüm çevrimiçi oyuncuların konum, dünya ve durum bilgilerini JSON formatında döndüren bağımsız Java HTTP + Redis servisi.',
               targetSlug: 'gb-api',
               icon: 'webhook',
             },
@@ -150,7 +150,7 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
           type: 'table',
           headers: ['Bileşen', 'Gereksinim', 'Açıklama'],
           rows: [
-            ['Sunucu Yazılımı', 'Paper / Leaf / Folia `26.2+`', 'Tek hibrit JAR (`folia-supported: true`) — `paperDevBundle 26.2.build.135-stable` üzerinde derlenmiştir'],
+            ['Sunucu Yazılımı', 'Paper / Leaf / Folia `26.2+`', 'Paper, Leaf ve çoklu çekirdekli Folia bölgeleriyle tam uyumlu tek hibrit JAR'],
             ['Java Sürümü', 'Java `21` – `25`', 'Paper 26.2 uyumlu çalışma ortamı'],
             ['İstemci Desteği', 'Minecraft `1.21.4` – `26.x`', 'Farklı sürümler için ViaVersion + ViaBackwards uyumludur'],
             ['Redis', 'Redis `6+` / `7+` / Valkey', 'GhostBridge için zorunlu, MerchantStalls cross-server için isteğe bağlıdır'],

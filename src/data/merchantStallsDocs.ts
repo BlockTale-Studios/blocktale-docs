@@ -13,7 +13,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
       blocks: [
         {
           type: 'p',
-          text: '**MerchantStalls** is a complete marketplace ecosystem built for Paper, Leaf, and Folia `26.2+` servers (`folia-supported: true`). Players claim market stalls directly in the world, customize their shop name, list wares with live 3D floating showcases, compete in weekly stall renewals, and trade seamlessly across single servers or multi-server Redis clusters.',
+          text: '**MerchantStalls** is a complete marketplace ecosystem built for Paper, Leaf, and multi-threaded Folia `26.2+` servers. Players claim market stalls directly in the world, customize their shop name, list wares with live 3D floating showcases, compete in weekly stall renewals, and trade seamlessly across single servers or multi-server Redis clusters.',
         },
         {
           type: 'heading',
@@ -70,7 +70,7 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
       blocks: [
         {
           type: 'p',
-          text: '**MerchantStalls**, Paper, Leaf ve Folia `26.2+` sunucuları için (`folia-supported: true`) sıfırdan geliştirilmiş eksiksiz bir oyuncu pazarı sistemidir. Oyuncular dünyadaki tezgahları sahiplenir, dükkanlarına isim verir, eşyalarını 3D dönen vitrinde sergiler, haftalık yenileme için teklif yarışına girer ve ister tek sunucuda ister Redis bağlı çoklu sunucu ağında güvenle ticaret yapar.',
+          text: '**MerchantStalls**, Paper, Leaf ve çoklu bölge mimarili Folia `26.2+` sunucuları için geliştirilmiş eksiksiz bir oyuncu pazarı sistemidir. Oyuncular dünyadaki tezgahları sahiplenir, dükkanlarına isim verir, eşyalarını 3D dönen vitrinde sergiler, haftalık yenileme için teklif yarışına girer ve ister tek sunucuda ister Redis bağlı çoklu sunucu ağında güvenle ticaret yapar.',
         },
         {
           type: 'heading',
