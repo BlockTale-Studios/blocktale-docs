@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Monitor, Layers, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Monitor, Layers, ShieldCheck, Sparkles, Play, Image as ImageIcon } from 'lucide-react';
 import type { Lang } from '../data/types';
 
 interface UiShowcaseProps {
   uiLang: Lang;
 }
 
-type ShowcaseTab = 'classic' | 'modern' | 'legacy';
+type ShowcaseTab = 'modern' | 'classic' | 'legacy';
 
 const PACK_SCREENS = [
   { key: 'shop', labelEn: 'Buyer Shop', labelTr: 'Oyuncu Dükkanı', file: 'tex-en-shop.png' },
@@ -18,9 +18,9 @@ const PACK_SCREENS = [
 ];
 
 export function UiShowcase({ uiLang }: UiShowcaseProps) {
-  const [tab, setTab] = useState<ShowcaseTab>('classic');
+  const [tab, setTab] = useState<ShowcaseTab>('modern');
   const [selectedPackIdx, setSelectedPackIdx] = useState(0);
-  const [demoQty, setDemoQty] = useState(16);
+  const [modernAnimated, setModernAnimated] = useState(true);
 
   const base = import.meta.env.BASE_URL;
   const activeScreen = PACK_SCREENS[selectedPackIdx] ?? PACK_SCREENS[0];
@@ -31,21 +31,9 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b fd-border bg-[var(--fd-muted)]/55 px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--fd-foreground)]">
           <Sparkles className="size-4 text-[var(--fd-primary)]" />
-          <span>{tr ? 'Canlı Arayüz & Paket Önizlemesi' : 'Interactive UI & Pack Showcase'}</span>
+          <span>{tr ? 'Arayüz & Kaynak Paketi Önizlemesi' : 'UI & Resource Pack Showcase'}</span>
         </div>
         <div className="flex flex-wrap items-center gap-1 rounded-lg border fd-border bg-[var(--fd-background)] p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setTab('classic')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
-              tab === 'classic'
-                ? 'bg-[var(--fd-primary)] text-white'
-                : 'text-[var(--fd-muted-foreground)] hover:text-[var(--fd-foreground)]'
-            }`}
-          >
-            <Layers className="size-3.5" />
-            <span>{tr ? 'Klasik Sandık (Pack)' : 'Classic Chest UI'}</span>
-          </button>
           <button
             type="button"
             onClick={() => setTab('modern')}
@@ -56,7 +44,19 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
             }`}
           >
             <Monitor className="size-3.5" />
-            <span>{tr ? 'Modern Geniş Menü' : 'Modern Wide Menu'}</span>
+            <span>{tr ? 'Modern RPG Dialog UI' : 'Modern RPG Dialog UI'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('classic')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors ${
+              tab === 'classic'
+                ? 'bg-[var(--fd-primary)] text-white'
+                : 'text-[var(--fd-muted-foreground)] hover:text-[var(--fd-foreground)]'
+            }`}
+          >
+            <Layers className="size-3.5" />
+            <span>{tr ? 'Normal Menü (Klasik)' : 'Normal Menu (Classic)'}</span>
           </button>
           <button
             type="button"
@@ -73,13 +73,101 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
         </div>
       </div>
 
+      {tab === 'modern' ? (
+        <div className="p-4">
+          <div className="rounded-xl border fd-border bg-[var(--fd-background)] p-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-[var(--fd-foreground)]">
+                  {tr
+                    ? 'Birleşik 450px PNG Pencere Sistemi — Pazar Merkezi & Tezgah Postası'
+                    : 'Unified 450px RPG Dialog Canvas — Market Hub & Stall Mailbox'}
+                </span>
+                <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                  {modernAnimated ? (tr ? 'CANLI ANİMASYON' : 'LIVE ANIMATION') : '450px PNG CANVAS'}
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-1 rounded-lg border fd-border bg-[var(--fd-muted)]/40 p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setModernAnimated(true)}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                    modernAnimated
+                      ? 'bg-[var(--fd-primary)] text-white'
+                      : 'text-[var(--fd-muted-foreground)] hover:text-[var(--fd-foreground)]'
+                  }`}
+                >
+                  <Play className="size-3" />
+                  <span>{tr ? 'Animasyonlu' : 'Animated'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModernAnimated(false)}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                    !modernAnimated
+                      ? 'bg-[var(--fd-primary)] text-white'
+                      : 'text-[var(--fd-muted-foreground)] hover:text-[var(--fd-foreground)]'
+                  }`}
+                >
+                  <ImageIcon className="size-3" />
+                  <span>{tr ? 'Statik PNG' : 'Static PNG'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-lg border fd-border bg-[#14161a]">
+              <img
+                src={`${base}screenshots/${modernAnimated ? 'modern-dialog-animated.gif' : 'modern-dialog-unified.png'}`}
+                alt={tr ? 'MerchantStalls Modern RPG Dialog UI' : 'MerchantStalls Modern RPG Dialog UI'}
+                className="h-auto w-full object-contain"
+                style={{ imageRendering: 'pixelated' }}
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
+              <div className="rounded-lg border fd-border bg-[var(--fd-muted)]/25 p-2.5">
+                <div className="font-semibold text-[var(--fd-foreground)]">
+                  {tr ? 'Boşluksuz Tek Çerçeve' : 'Seamless Unified Window'}
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--fd-muted-foreground)]">
+                  {tr
+                    ? 'Üst sekmeler, coin kasası, bilgi panelleri, ikili kart ızgarası ve alt çubuk 0px boşlukla tek pencere olarak birleşir.'
+                    : 'Header tabs, coin vault, summary banners, dual cards, and footer merge with zero vertical gaps.'}
+                </p>
+              </div>
+              <div className="rounded-lg border fd-border bg-[var(--fd-muted)]/25 p-2.5">
+                <div className="font-semibold text-[var(--fd-foreground)]">
+                  {tr ? 'İstemci Taraflı Akıcı Animasyon' : 'Zero-Flicker Sprite Animations'}
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--fd-muted-foreground)]">
+                  {tr
+                    ? 'Dönen altın coin, dalgalanan tente ve mühürlü posta animasyonları doğrudan istemcide akıcı çalışır; imleç sıçraması yaşanmaz.'
+                    : 'Spinning coin, waving awning stall, and wax-sealed mail animate smoothly client-side without menu reopen flicker.'}
+                </p>
+              </div>
+              <div className="rounded-lg border fd-border bg-[var(--fd-muted)]/25 p-2.5">
+                <div className="font-semibold text-[var(--fd-foreground)]">
+                  {tr ? 'Tek Tıkla Normal Menü Geçişi' : '1-Click Normal Menu Toggle'}
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--fd-muted-foreground)]">
+                  {tr
+                    ? '1.21.6–26.x oyuncular dilerse pencere içinden Klasik Normal Menüye geçebilir; 1.21.4–1.21.5 istemciler otomatik düşer.'
+                    : '1.21.6–26.x players can toggle to the Normal Chest Menu anytime; 1.21.4–1.21.5 falls back automatically.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {tab === 'classic' ? (
         <div className="grid grid-cols-1 gap-5 p-4 md:grid-cols-2">
           <div className="flex flex-col justify-between rounded-xl border fd-border bg-[var(--fd-background)] p-3">
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-semibold text-[var(--fd-foreground)]">
-                  {tr ? 'Oyun İçi Çekim (Paper 26.2)' : 'In-Game Capture (Paper 26.2)'}
+                  {tr ? 'Oyun İçi Çekim — Normal Menü' : 'In-Game Capture — Normal Menu'}
                 </span>
                 <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
                   LIVE CAPTURE
@@ -88,15 +176,15 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
               <div className="overflow-hidden rounded-lg border fd-border bg-black/90">
                 <img
                   src={`${base}screenshots/ingame-manage-tr.png`}
-                  alt="MerchantStalls In-Game Classic Chest UI"
+                  alt="MerchantStalls In-Game Normal Menu"
                   className="h-auto w-full object-contain"
                 />
               </div>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--fd-muted-foreground)]">
               {tr
-                ? 'Gerçek oyun içi görünüm: Tezgah Yönetimi sekmesi, haftalık ihale sayacı, adlandırma/teklif/bırakma butonları ve envanterden tek tıkla ürün ekleme.'
-                : 'Actual in-game capture showing the Manage tab, weekly auction timer, rename/bid/give-up buttons, and 1-click bag item listing.'}
+                ? 'Klasik Normal Menü görünümü: Tezgah Yönetimi sekmesi, haftalık ihale sayacı, adlandırma/teklif/bırakma butonları ve envanterden tek tıkla ürün ekleme.'
+                : 'Classic Normal Menu capture showing the Manage tab, weekly auction timer, rename/bid/give-up buttons, and 1-click bag item listing.'}
             </p>
           </div>
 
@@ -144,99 +232,6 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
         </div>
       ) : null}
 
-      {tab === 'modern' ? (
-        <div className="p-4">
-          <div className="mx-auto max-w-xl rounded-xl border border-white/15 bg-[#1b1c20]/95 p-4 text-zinc-100 shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <div>
-                <div className="text-sm font-bold tracking-wide text-white">
-                  {tr ? 'TEZGAHIM · SATIN AL / YÖNET' : 'MY STALL · MODERN WIDE MENU'}
-                </div>
-                <div className="text-[11px] text-zinc-400">
-                  {tr ? 'Bakiye: 2,669 Coin  |  Raf: 9/24  |  Komisyon: %4' : 'Balance: 2,669 Coins  |  Shelf: 9/24  |  Tax: 4%'}
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px]">
-                <span className="rounded bg-emerald-600/80 px-2 py-0.5 font-semibold text-white">
-                  {tr ? '▶ Raf' : '▶ Shelf'}
-                </span>
-                <span className="rounded bg-white/10 px-2 py-0.5 text-zinc-300">
-                  {tr ? 'Yönet' : 'Manage'}
-                </span>
-                <span className="rounded bg-white/10 px-2 py-0.5 text-zinc-300">
-                  {tr ? 'Satışlar' : 'Sales'}
-                </span>
-              </div>
-            </div>
-
-            <div className="my-3 grid grid-cols-3 gap-2 text-xs">
-              {[
-                { name: 'Diamond Sword', qty: 'x1', price: '1,250 Coins', color: 'text-sky-300' },
-                { name: 'Golden Apple', qty: 'x8', price: '320 Coins', color: 'text-amber-300' },
-                { name: 'Elytra', qty: 'x1', price: '8,500 Coins', color: 'text-violet-300' },
-              ].map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-lg border border-white/10 bg-white/[0.05] p-2.5 text-center"
-                >
-                  <div className={`font-semibold ${item.color}`}>{item.name}</div>
-                  <div className="mt-0.5 text-[11px] text-zinc-400">{item.qty}</div>
-                  <div className="mt-1 font-mono text-[11px] text-amber-400">{item.price}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-lg border border-white/10 bg-black/30 p-3">
-              <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 text-zinc-300">
-                  <SlidersHorizontal className="size-3.5 text-sky-400" />
-                  {tr ? `Miktar Kaydırıcı: x${demoQty}` : `Quantity Slider: x${demoQty}`}
-                </span>
-                <span className="font-mono font-semibold text-emerald-400">
-                  {demoQty * 40} Coins
-                </span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={64}
-                value={demoQty}
-                onChange={(e) => setDemoQty(Number(e.target.value))}
-                className="w-full accent-blue-500"
-              />
-              <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-[11px]">
-                {[1, 8, 16, 32, 64].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setDemoQty(preset)}
-                    className={`rounded border py-1 font-medium transition-colors ${
-                      demoQty === preset
-                        ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
-                        : 'border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/10'
-                    }`}
-                  >
-                    {tr ? `Al: x${preset}` : `Buy x${preset}`}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setTab('classic')}
-                  className="rounded border border-sky-400/30 bg-sky-500/15 py-1 font-medium text-sky-200 hover:bg-sky-500/25"
-                >
-                  {tr ? 'Sandık Menüsü' : 'Chest UI'}
-                </button>
-              </div>
-            </div>
-          </div>
-          <p className="mt-3 text-center text-xs text-[var(--fd-muted-foreground)]">
-            {tr
-              ? 'Minecraft 1.21.6–26.2 istemcilerinde yerli Dialog API ile modsuz geniş arayüz; eski sürüm girenler otomatik Klasik Sandık menüsüne düşer.'
-              : 'Uses the native Mojang Dialog API on 1.21.6–26.2 clients with automatic fallback to Classic Chest GUI for 1.21.4–1.21.5 players.'}
-          </p>
-        </div>
-      ) : null}
-
       {tab === 'legacy' ? (
         <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2">
           <div className="rounded-xl border fd-border bg-[var(--fd-background)] p-4">
@@ -250,8 +245,8 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
             </div>
             <p className="mb-3 text-xs leading-relaxed text-[var(--fd-muted-foreground)]">
               {tr
-                ? '1.21.4 istemcileri modern 26.2 item_model bileşenini tanımadığı için mor-siyah kare hatası yaşamaz; dahili HTTP sunucusu User-Agent/ViaVersion sürümünü tespit edip otomatik MerchantStalls-pack-legacy.zip dağıtır.'
-                : '1.21.4–1.21.8 clients do not support 26.2 item_model JSON schemas. MerchantStalls detects protocol version automatically and serves MerchantStalls-pack-legacy.zip using custom_model_data overrides — eliminating purple/black missing textures.'}
+                ? '1.21.4 istemcileri modern 26.2 item_model bileşenini tanımadığı için mor-siyah kare hatası yaşamaz; dahili HTTP sunucusu sürümü tespit edip otomatik MerchantStalls-pack-legacy.zip dağıtır.'
+                : '1.21.4–1.21.8 clients do not support 26.2 item_model JSON schemas. MerchantStalls detects protocol version automatically and serves MerchantStalls-pack-legacy.zip using custom_model_data overrides.'}
             </p>
             <div className="flex items-center gap-3 rounded-lg border fd-border bg-[#161618] p-3">
               <img
@@ -279,22 +274,22 @@ export function UiShowcase({ uiLang }: UiShowcaseProps) {
             </div>
             <ul className="space-y-2 text-xs leading-relaxed text-[var(--fd-muted-foreground)]">
               <li>
-                • <strong>{tr ? '1.21.4–1.21.5:' : '1.21.4–1.21.5:'}</strong>{' '}
+                • <strong>1.21.4–1.21.5:</strong>{' '}
                 {tr
-                  ? 'Legacy Resource Pack + Klasik Sandık Menüsü (`VersionCompat` otomatik saptar).'
-                  : 'Legacy Resource Pack + Classic Chest Menu automatically selected.'}
+                  ? 'Legacy Resource Pack + Normal Menü otomatik olarak seçilir.'
+                  : 'Legacy Resource Pack + Normal Menu automatically selected.'}
               </li>
               <li>
-                • <strong>{tr ? '1.21.6–1.21.8:' : '1.21.6–1.21.8:'}</strong>{' '}
+                • <strong>1.21.6–1.21.8:</strong>{' '}
                 {tr
-                  ? 'Legacy Resource Pack + Modern Geniş Menü veya Klasik Menü seçeneği.'
-                  : 'Legacy Resource Pack + Modern Wide Menu or Classic Chest switchable.'}
+                  ? 'Modern Dialog PNG Canvas (fallback ikonlarla) veya Normal Menü seçeneği.'
+                  : 'Modern Dialog PNG Canvas (with fallback glyphs) or Normal Menu switchable.'}
               </li>
               <li>
-                • <strong>{tr ? '1.21.9–26.x:' : '1.21.9–26.x:'}</strong>{' '}
+                • <strong>1.21.9–26.x:</strong>{' '}
                 {tr
-                  ? 'Modern Pack + tüm özel tooltip çerçeveleri + `/stall mod` tam destek.'
-                  : 'Modern Pack + custom tooltip frames + full `/stall mod` switching.'}
+                  ? 'Canlı animasyonlu PNG RPG pencere arayüzü, gerçek eşya sprite’ları ve özel tooltip çerçeveleri.'
+                  : 'Live animated PNG RPG window UI, inline item sprites, and custom tooltip frames.'}
               </li>
             </ul>
           </div>

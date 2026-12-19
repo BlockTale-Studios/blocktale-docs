@@ -54,11 +54,11 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
           type: 'table',
           headers: ['Feature', 'Classic Chest Menu (`StallGui`)', 'Modern Dialog Menu (`StallDialogs`)'],
           rows: [
-            ['Client Version', 'Minecraft `1.21.4` – `26.x`', 'Minecraft `1.21.6` – `26.x`'],
-            ['Visual Frame', 'Dark slate custom Resource Pack textures', 'Native Mojang scrollable wide cards + slider'],
-            ['Custom Slots & Fillers', 'Full slot/material/filler control via `menus.yml`', 'Customizable widths, columns, presets via `menus.yml`'],
-            ['HUD Visibility', 'Keeps hotbar/inventory visible below menu', 'Hides HUD/blurs world while open (`Dialog API`)'],
-            ['Switching', '1-click button (`slot 53`) or `/stall mod`', '1-click button (`Classic Chest UI`) or `/stall mod`'],
+            ['Client Version', 'Minecraft `1.21.4` – `26.x`', 'Minecraft `1.21.6` – `26.x` (`1.21.9+` animated sprites)'],
+            ['Visual Frame', 'Dark slate custom Resource Pack textures (`Normal Menu`)', 'Unified `450px` RPG PNG canvas with live animated icons'],
+            ['Custom Slots & Fillers', 'Full slot/material/filler control via `menus.yml`', 'Customizable widths, presets & PNG modes via `menus.yml`'],
+            ['HUD Visibility', 'Keeps hotbar/inventory visible below menu', 'Clean centered modal window (`0px` seamless frame)'],
+            ['Switching', '1-click button (`slot 53`) or `/stall mod`', '1-click `Normal Menu` card/button or `/stall mod`'],
           ],
         },
       ],
@@ -111,11 +111,11 @@ export const MERCHANT_STALLS_DOCS: DocPage[] = [
           type: 'table',
           headers: ['Özellik', 'Klasik Sandık Menüsü', 'Modern Geniş Menü'],
           rows: [
-            ['Sürüm Desteği', 'Minecraft `1.21.4` – `26.x`', 'Minecraft `1.21.6` – `26.x`'],
-            ['Görsel Tasarım', 'Özel koyu tema Resource Pack arayüzü', 'Geniş pencereli yerel kart, arama kutusu ve slider'],
-            ['Menü Düzenleme', '`menus.yml` ile slot, malzeme, dolgu cam tam kontrolü', '`menus.yml` ile genişlik, sütun ve adet preset ayarı'],
-            ['HUD Durumu', 'Altta oyuncu çantası ve hotbar görünür kalır', 'Açıkken arka plan bulanıklaşır ve odak moduna geçer'],
-            ['Geçiş', 'Sağ alt tek tık buton (`slot 53`) veya `/stall mod`', 'Menü içi `Normal Menü` butonu veya `/stall mod`'],
+            ['Sürüm Desteği', 'Minecraft `1.21.4` – `26.x`', 'Minecraft `1.21.6` – `26.x` (`1.21.9+` canlı sprite animasyonları)'],
+            ['Görsel Tasarım', 'Özel koyu tema Resource Pack (`Normal Menü`)', 'Boşluksuz tek çerçeveli `450px` PNG RPG penceresi + akıcı ikonlar'],
+            ['Menü Düzenleme', '`menus.yml` ile slot, malzeme, dolgu cam tam kontrolü', '`menus.yml` ile genişlik, adet preset ve PNG modu kontrolü'],
+            ['HUD Durumu', 'Altta oyuncu çantası ve hotbar görünür kalır', 'Arka planı net odaklı birleşik pencere (`0px` boşluksuz)'],
+            ['Geçiş', 'Sağ alt tek tık buton (`slot 53`) veya `/stall mod`', 'Kart/buton içi `Normal Menü` geçişi veya `/stall mod`'],
           ],
         },
       ],
@@ -993,10 +993,17 @@ chest:
           type: 'gallery',
           items: [
             {
+              src: './screenshots/modern-dialog-animated.gif',
+              title: 'Unified 450px RPG Dialog Canvas',
+              badge: 'Live Animation',
+              pixelated: true,
+              caption: 'Seamless obsidian & burnished gold 450px RPG frame featuring inline animated stall/coin/mail sprites and zero sky gaps.',
+            },
+            {
               src: './screenshots/ingame-manage-tr.png',
               title: 'In-Game Capture — Manage Menu',
-              badge: 'Paper 26.2 + Pack',
-              caption: 'Actual in-game textured chest GUI with custom buttons, auction countdown, and instant bag click listing.',
+              badge: 'Normal Menu + Pack',
+              caption: 'Classic textured chest UI with custom buttons, auction countdown, and instant bag click listing.',
             },
             {
               src: './screenshots/tex-en-upgrade.png',
@@ -1075,9 +1082,16 @@ chest:
           type: 'gallery',
           items: [
             {
+              src: './screenshots/modern-dialog-animated.gif',
+              title: 'Birleşik 450px RPG PNG Dialog Arayüzü',
+              badge: 'Canlı Animasyon',
+              pixelated: true,
+              caption: 'Üst sekmeler, coin kasası, ikili kartlar ve posta görünümünü 0px boşluksuz tek çerçevede birleştiren hareketli PNG Canvas sistemi.',
+            },
+            {
               src: './screenshots/ingame-manage-tr.png',
-              title: 'Oyun İçi Görünüm — Tezgah Yönetimi',
-              badge: 'Paper 26.2 + Pack',
+              title: 'Oyun İçi Görünüm — Normal Menü',
+              badge: 'Normal Menü + Pack',
               caption: 'Özel dokulu Yönetim menüsü, haftalık ihale sayacı ve alt envanterden tek tıkla eşya ekleme.',
             },
             {
