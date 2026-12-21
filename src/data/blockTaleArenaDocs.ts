@@ -633,7 +633,7 @@ rewards:
         },
         {
           type: 'p',
-          text: 'Edit showcase descriptions (`description-1`, `description-2`), `armor-label`, `ability-label`, `max-health`, `walk-speed`, enchantments, potions, or custom right-click abilities (`HEALING_PULSE`, `ARCANE_BOLT`, `HEROIC_LEAP`). Add new class keys anytime and reload with `/arena reload`.',
+          text: 'Edit showcase names/titles (`display-name`, `display-name-tr`, `title`, `title-tr`), descriptions (`description-1` / `-tr`, `description-2` / `-tr`), `armor-label`, `ability-label`, `max-health`, `walk-speed`, enchantments, potions, or custom right-click abilities (`HEALING_PULSE`, `ARCANE_BOLT`, `HEROIC_LEAP`). Built-in hero models each feature unique signature animations & VFX (Paladin blessing pulse, Mage arcane spell rings, Warrior roar & smash shockwave, Ranger bow draw & flying arrow). Add new class keys anytime and reload with `/arena reload`.',
         },
         {
           type: 'heading',
@@ -647,11 +647,17 @@ rewards:
           lang: 'yaml',
           code: `titles:
   dialog-hub: "&6&lBlockTaleArena"
+  dialog-hub-tr: "&6&lBlockTaleArena · 1v1"
   dialog-classes: "&6&lArena Classes · Showcase"
+  dialog-classes-tr: "&6&lArena Siniflari · Vitrin"
   dialog-ranks: "&6&lArena · Ranked Tiers"
+  dialog-ranks-tr: "&6&lArena · ELO Ligleri"
   chest-hub: "&8Arena · Ranked 1v1"
+  chest-hub-tr: "&8Arena · Dereceli 1v1"
   chest-classes: "&8Select Arena Class"
+  chest-classes-tr: "&8Arena Sinifi Sec"
   chest-ranks: "&8ELO Ranked Tiers"
+  chest-ranks-tr: "&8ELO Dereceli Ligler"
 
 chest:
   hub:
@@ -724,7 +730,7 @@ chest:
         },
         {
           type: 'p',
-          text: '`description-1`, `description-2`, `armor-label`, `ability-label`, can (`max-health`), hız (`walk-speed`) ve özel sağ tık yeteneklerini (`HEALING_PULSE`, `ARCANE_BOLT`, `HEROIC_LEAP`) dilediğiniz gibi değiştirin; yeni sınıflar ekleyip `/arena reload` ile anında aktifleştirin.',
+          text: '`display-name`, `title`, `description-1`, `description-2`, `armor-label`, `ability-label` alanları ile bunların `-tr` Türkçe karşılıklarını, can (`max-health`), hız (`walk-speed`) ve özel sağ tık yeteneklerini (`HEALING_PULSE`, `ARCANE_BOLT`, `HEROIC_LEAP`) dilediğiniz gibi değiştirin. Yerleşik 3D sınıfların her biri kendine özgü animasyon ve partikül efektlerine sahiptir (Mender şifa dalgası, Mage arkana büyü halkaları, Warrior kükreme & yer sarsıntısı, Ranger yay germe ve uçan ok).',
         },
         {
           type: 'heading',
@@ -738,11 +744,12 @@ chest:
           lang: 'yaml',
           code: `titles:
   dialog-hub: "&6&lBlockTaleArena"
-  dialog-classes: "&6&lArena Siniflari"
-  dialog-ranks: "&6&lArena Ligleri"
-  chest-hub: "&8Arena · 1v1"
-  chest-classes: "&8Sinif Sec"
-  chest-ranks: "&8ELO Ligleri"
+  dialog-hub-tr: "&6&lBlockTaleArena · 1v1"
+  dialog-classes: "&6&lArena Siniflari · Vitrin"
+  dialog-ranks: "&6&lArena · ELO Ligleri"
+  chest-hub: "&8Arena · Dereceli 1v1"
+  chest-classes: "&8Arena Sinifi Sec"
+  chest-ranks: "&8ELO Dereceli Ligler"
 
 chest:
   hub:
