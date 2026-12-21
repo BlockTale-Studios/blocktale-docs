@@ -34,6 +34,13 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
           type: 'cards',
           items: [
             {
+              title: 'BlockTaleArena',
+              badge: 'v1.0.0',
+              description: 'Ranked 1v1 matchmaking with Modern RPG Dialog & Textured Chest UIs, animated 3D hero & rank sprites, Split VS intros, custom ELO tiers, SQLite/MySQL & Nexo export.',
+              targetSlug: 'arena-overview',
+              icon: 'swords',
+            },
+            {
               title: 'MerchantStalls',
               badge: 'v1.0.0',
               description: 'Player-owned market stalls with Skin NPCs, 3D floating showcases, Modern Dialog & Classic Chest GUIs, editable menus.yml, VIP permissions, PlaceholderAPI, Vault/PlayerPoints/Redis sync, and built-in RP server.',
@@ -110,6 +117,13 @@ export const GETTING_STARTED_DOCS: DocPage[] = [
         {
           type: 'cards',
           items: [
+            {
+              title: 'BlockTaleArena',
+              badge: 'v1.0.0',
+              description: 'Dereceli 1v1 eşleştirme, Modern RPG Dialog & Klasik Sandık arayüzü, animasyonlu 3D sınıf/lig modelleri, Split VS giriş ekranı, ELO basamakları, SQLite/MySQL ve Nexo dışa aktarımı.',
+              targetSlug: 'arena-overview',
+              icon: 'swords',
+            },
             {
               title: 'MerchantStalls',
               badge: 'v1.0.0',

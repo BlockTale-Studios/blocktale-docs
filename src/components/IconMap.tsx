@@ -11,7 +11,9 @@ import {
   Settings,
   SlidersHorizontal,
   Store,
+  Swords,
   Terminal,
+  Trophy,
   Webhook,
 } from 'lucide-react';
 
@@ -28,6 +30,10 @@ export function DocIcon({ name, className = 'size-4' }: DocIconProps) {
       return <HelpCircle className={className} />;
     case 'store':
       return <Store className={className} />;
+    case 'swords':
+      return <Swords className={className} />;
+    case 'trophy':
+      return <Trophy className={className} />;
     case 'download':
       return <Download className={className} />;
     case 'terminal':

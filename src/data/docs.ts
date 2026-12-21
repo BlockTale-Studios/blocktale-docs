@@ -3,11 +3,13 @@ import { SIDEBAR_GROUPS } from './sidebar';
 import { GETTING_STARTED_DOCS } from './gettingStarted';
 import { MERCHANT_STALLS_DOCS } from './merchantStallsDocs';
 import { GHOST_BRIDGE_DOCS } from './ghostBridgeDocs';
+import { BLOCK_TALE_ARENA_DOCS } from './blockTaleArenaDocs';
 
 export const ALL_PAGES: DocPage[] = [
   ...GETTING_STARTED_DOCS,
   ...MERCHANT_STALLS_DOCS,
   ...GHOST_BRIDGE_DOCS,
+  ...BLOCK_TALE_ARENA_DOCS,
 ];
 
 const PAGE_MAP = new Map<string, DocPage>(ALL_PAGES.map((p) => [p.slug, p]));

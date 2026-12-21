@@ -19,6 +19,12 @@ export const RESOURCE_META: Record<DocResource, { en: string; tr: string; descEn
     descEn: 'Multi-Server Sync & REST API',
     descTr: 'Çoklu Sunucu Senkronu & REST API',
   },
+  blocktalearena: {
+    en: 'BlockTaleArena',
+    tr: 'BlockTaleArena',
+    descEn: 'Ranked 1v1 Duels, Classes & ELO UI',
+    descTr: 'Dereceli 1v1 Düello, Sınıflar & ELO Arayüzü',
+  },
 };
 
 export const SIDEBAR_GROUPS: SidebarGroup[] = [
@@ -50,5 +56,20 @@ export const SIDEBAR_GROUPS: SidebarGroup[] = [
     labelEn: 'GhostBridge',
     labelTr: 'GhostBridge',
     slugs: ['gb-overview', 'gb-install', 'gb-config', 'gb-api'],
+  },
+  {
+    key: 'blocktalearena',
+    resource: 'blocktalearena',
+    labelEn: 'BlockTaleArena',
+    labelTr: 'BlockTaleArena',
+    slugs: [
+      'arena-overview',
+      'arena-install',
+      'arena-commands',
+      'arena-config',
+      'arena-customization',
+      'arena-resource-pack',
+      'arena-placeholders',
+    ],
   },
 ];

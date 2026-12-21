@@ -32,6 +32,7 @@ const DEFAULT_SLUG_FOR_RESOURCE: Record<DocResource, string> = {
   all: 'welcome',
   merchantstalls: 'ms-overview',
   ghostbridge: 'gb-overview',
+  blocktalearena: 'arena-overview',
 };
 
 function readInitialSlug(): string {
@@ -215,7 +216,13 @@ export function App() {
                   <Layers className="size-4" />
                 ) : (
                   <DocIcon
-                    name={resourceFilter === 'merchantstalls' ? 'store' : 'network'}
+                    name={
+                      resourceFilter === 'merchantstalls'
+                        ? 'store'
+                        : resourceFilter === 'blocktalearena'
+                          ? 'swords'
+                          : 'network'
+                    }
                     className="size-4"
                   />
                 )}
@@ -238,7 +245,7 @@ export function App() {
 
           {resourceMenuOpen ? (
             <div className="absolute right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-xl border fd-border bg-[var(--fd-popover)] p-1 shadow-xl">
-              {(['all', 'merchantstalls', 'ghostbridge'] as DocResource[]).map((res) => {
+              {(['all', 'merchantstalls', 'ghostbridge', 'blocktalearena'] as DocResource[]).map((res) => {
                 const isSelected = res === resourceFilter;
                 return (
                   <button
@@ -254,7 +261,10 @@ export function App() {
                     {res === 'all' ? (
                       <Layers className="size-3.5 shrink-0" />
                     ) : (
-                      <DocIcon name={res === 'merchantstalls' ? 'store' : 'network'} className="size-3.5 shrink-0" />
+                      <DocIcon
+                        name={res === 'merchantstalls' ? 'store' : res === 'blocktalearena' ? 'swords' : 'network'}
+                        className="size-3.5 shrink-0"
+                      />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold">{RESOURCE_META[res][lang]}</div>
@@ -370,7 +380,7 @@ export function App() {
               <div className="hidden h-5 w-px bg-[var(--fd-border)] md:block" />
 
               <nav className="hidden items-center gap-1 md:flex">
-                {(['all', 'merchantstalls', 'ghostbridge'] as DocResource[]).map((res) => {
+                {(['all', 'merchantstalls', 'ghostbridge', 'blocktalearena'] as DocResource[]).map((res) => {
                   const selected = resourceFilter === res;
                   return (
                     <button
