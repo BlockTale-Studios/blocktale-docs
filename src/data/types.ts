@@ -21,7 +21,8 @@ export type Block =
   | { type: 'cards'; items: { title: string; description: string; badge?: string; targetSlug: string; icon: string }[] }
   | { type: 'list'; items: string[] }
   | { type: 'gallery'; items: GalleryItem[] }
-  | { type: 'showcase' };
+  | { type: 'showcase' }
+  | { type: 'arena-showcase' };
 
 export interface LocalizedDocContent {
   title: string;

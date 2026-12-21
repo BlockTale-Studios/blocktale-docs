@@ -142,6 +142,9 @@ export function pageToMarkdown(page: DocPage, lang: Lang): string {
       case 'showcase':
         lines.push('*[Interactive UI & Resource Pack Showcase]*', '');
         break;
+      case 'arena-showcase':
+        lines.push('*[Interactive BlockTaleArena In-Game Showcase]*', '');
+        break;
     }
   }
 
@@ -197,6 +200,9 @@ function extractBlockSearchText(blocks: Block[]): string {
         break;
       case 'showcase':
         parts.push('Classic Chest UI Modern Wide Menu Dialog 1.21.4 Legacy Resource Pack');
+        break;
+      case 'arena-showcase':
+        parts.push('BlockTaleArena RPG Hub 3D Classes Mender Mage Warrior Ranger Own Gear ELO Ranks Silver Gold Platinum Diamond Crimson Master Grandmaster Split VS Bossbar Victory 1.21.4 Chest UI');
         break;
     }
   }

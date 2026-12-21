@@ -4,6 +4,7 @@ import type { Block, Lang } from '../data/types';
 import { CodeBlock, CodeTabs } from './CodeBlock';
 import { DocIcon } from './IconMap';
 import { UiShowcase } from './UiShowcase';
+import { ArenaShowcase } from './ArenaShowcase';
 
 interface DocRendererProps {
   blocks: Block[];
@@ -289,6 +290,9 @@ export function DocRenderer({ blocks, uiLang, onSelectPage }: DocRendererProps) 
 
           case 'showcase':
             return <UiShowcase key={idx} uiLang={uiLang} />;
+
+          case 'arena-showcase':
+            return <ArenaShowcase key={idx} uiLang={uiLang} />;
 
           case 'gallery': {
             const base = import.meta.env.BASE_URL;
